@@ -2,6 +2,7 @@
   import { page } from '$app/state'
 
   import { fade } from 'svelte/transition'
+  import '@fontsource-variable/commissioner'
   import '../app.scss'
   // No longer exporting data, since layout no longer receives navItems
 

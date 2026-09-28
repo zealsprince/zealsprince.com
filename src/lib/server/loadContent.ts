@@ -8,6 +8,10 @@ import { marked } from 'marked'
 import markedKatex from 'marked-katex-extension'
 import { draftSlugs, isDraft, resolveContentFile } from './content'
 
+// marked.use registers on the global instance, so this runs once per module
+// and not once per page.
+marked.use(markedKatex())
+
 /**
  * Props inside `::name{...}::` are parsed as a YAML flow mapping rather than
  * JSON, so `{columns: 3}` works and you are not forced to quote every key the
@@ -125,8 +129,6 @@ export async function loadContent(slug: string): Promise<ContentData> {
 
   // Parse components before processing markdown
   const { content: contentWithPlaceholders, components } = parseComponents(content)
-
-  marked.use(markedKatex())
 
   const parsed = await marked.parse(contentWithPlaceholders, {}) // Await the promise from marked.parse
   const html = softenDraftLinks(parsed, await draftSlugs())

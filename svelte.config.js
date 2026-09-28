@@ -1,4 +1,4 @@
-import adapter from '@sveltejs/adapter-static' // Add this line
+import adapter from '@sveltejs/adapter-static'
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte'
 
 export default {
