@@ -20,7 +20,5 @@ export const LANGUAGE_LEVELS: Record<LanguageLevel, Level> = {
 export const LANGUAGES: Language[] = [
   { name: 'German', level: 'native', flag: '🇩🇪' },
   { name: 'English', level: 'native', flag: '🇨🇦' },
-  { name: 'French', level: 'fluent', flag: '🇫🇷' },
-  { name: 'Dutch', level: 'basic', flag: '🇳🇱' },
-  { name: 'Czech', level: 'basic', flag: '🇨🇿' },
+  { name: 'French', level: 'basic', flag: '🇫🇷' },
 ]
