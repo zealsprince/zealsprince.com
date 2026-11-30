@@ -1,0 +1,31 @@
+// Everything here is scoped to the homepage. A kit stylesheet stays loaded
+// after you navigate away, so an unscoped rule would leak onto the next page.
+main[data-kit='index'] {
+  // Section headings and the two readouts line up with the wide blocks
+  // between them, so the page has one left edge below the intro.
+  .content-blocks > h2,
+  .content-blocks > .languages-container,
+  .content-blocks > .skills-container {
+    grid-column: wide;
+  }
+
+  // Prose under a section heading starts on that same edge, still capped at
+  // the reading measure
+  .content-blocks > h2 ~ p {
+    grid-column: wide;
+    max-width: var(--measure);
+  }
+
+  .markdown h2 {
+    margin-top: var(--space-2xl);
+    margin-bottom: var(--space-lg);
+    font-size: var(--font-size-md);
+    letter-spacing: 0.04em;
+  }
+
+  // The skills heading shares its line with the search, and the two take
+  // the heading's spacing as a pair
+  .skills-container .head {
+    margin: var(--space-2xl) 0 var(--space-lg);
+  }
+}
