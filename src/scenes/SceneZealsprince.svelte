@@ -1,7 +1,24 @@
 <script lang="ts">
   import type { SceneProps } from '$/types/Scene'
+  import type { Texture } from 'three'
+  import type { Refs } from './zealsprince/frame'
+  import type { Textures } from './zealsprince/materials'
+  import type { Post } from './zealsprince/post/composer'
+  import { accent } from '$/kits/me/accent.svelte'
+  import { prefersReducedMotion } from '$/lib/client/motion'
+  import { theme } from '$/lib/client/theme.svelte'
+  import { getPalette } from '$/lib/palettes'
   import { T, useTask, useThrelte } from '@threlte/core'
-  import { onMount } from 'svelte'
+  import { onDestroy, onMount, untrack } from 'svelte'
+  import { createBackdrop } from './zealsprince/backdrop'
+  import { byTheme, lights, preview, stage } from './zealsprince/controls.svelte'
+  import { DITHER_PIXEL, TRANSMISSION_SCALE } from './zealsprince/dials'
+  import { createFrame } from './zealsprince/frame'
+  import { createMaterials, dressMaterials } from './zealsprince/materials'
+  import { createComposer } from './zealsprince/post/composer'
+  import { buildParts, createMeshes } from './zealsprince/specimen'
+  import { buildEnvironment, disposeTextures, loadTextures } from './zealsprince/textures'
+  import { applyMaterials, applyTheme, createLook, tunePost } from './zealsprince/theme'
 
   interface Props {
     props: SceneProps
@@ -9,113 +26,261 @@
 
   const { props }: Props = $props()
 
-  const { size } = useThrelte()
+  // In the editor the plain scene draws through Threlte's own render, so
+  // Studio's camera and modes work on it. The finished render chain runs in
+  // the viewer, and in the editor while Preview is on.
+  const editor = untrack(() => props.editor ?? false)
+  const finished = $derived(!editor || preview.post)
 
-  let cubeRotation = $state(0)
+  const { scene, renderer, dpr, size, invalidate, autoRender, renderStage } = useThrelte()
 
-  const mouseInfluence = 4
-  let smoothMouseX = $state(0)
-  let smoothMouseY = $state(0)
-  let velocityX = $state(0)
-  let velocityY = $state(0)
-  const friction = 0.9
-  const acceleration = 0.01
+  const parts = buildParts()
+  const materials = createMaterials(parts.island)
+  const meshes = createMeshes(parts, materials)
+  const backdrop = createBackdrop()
+  const look = createLook(theme.current)
+  const reduced = prefersReducedMotion()
+  const textureLoad = loadTextures(renderer)
 
-  type Cube = {
-    position: [number, number, number]
-    size: number
-    wireframe: boolean
-  }
-
-  let cubes: Cube[] = $state([])
-
-  function randomBetween(a: number, b: number) {
-    return Math.random() * (b - a) + a
-  }
-
-  function initalizeScene() {
-    const numCubes = 48
-    cubes = Array.from({ length: numCubes }, () => ({
-      position: [
-        randomBetween(-6, 6),
-        randomBetween(-8, 8),
-        randomBetween(-4, -16),
-      ],
-      size: randomBetween(0.25, 1.5),
-      wireframe: Math.random() > 0.5,
-    }))
-  }
-
-  const { start } = useTask('cube-animation', (delta) => {
-    if (props.editor)
-      return
-
-    const distanceX = props.mouseX - smoothMouseX
-    const distanceY = props.mouseY - smoothMouseY
-
-    velocityX += distanceX * acceleration
-    velocityY += distanceY * acceleration
-
-    velocityX *= friction
-    velocityY *= friction
-
-    smoothMouseX += velocityX
-    smoothMouseY += velocityY
-
-    cubeRotation += 0.05 * delta
+  const refs: Refs = $state({
+    crystalMeshes: Array.from({ length: parts.crystals.length }),
+    gardenMeshes: Array.from({ length: parts.garden.garden.length }),
+    hangerMeshes: Array.from({ length: parts.island.hangers.length }),
   })
 
-  onMount(() => {
-    if (typeof window !== 'undefined') {
-      initalizeScene()
+  // Raw state, so the theme effect reruns once the composer exists and picks
+  // up the post controls from then on
+  let post: Post | undefined = $state.raw()
+  let environment: Texture | undefined
+  let shown = $state(editor)
+  let pageHidden = $state(typeof document !== 'undefined' && document.hidden)
+
+  const palette = $derived(getPalette('me', theme.current))
+
+  // The visit's colour, which the stage picks on mount
+  const highlight = $derived(theme.current === 'dark' ? accent.dark : accent.light)
+
+  const step = createFrame({
+    refs,
+    parts,
+    meshes,
+    materials,
+    backdrop,
+    look,
+    renderer,
+    reduced,
+    invalidate,
+    size: () => size.current,
+    getProps: () => props,
+    getPost: () => post,
+    isShown: () => shown,
+  })
+
+  $effect(() => {
+    applyTheme(theme.current, palette, highlight, { scene, look, parts, meshes, materials, backdrop, post, editor: !finished })
+    invalidate()
+  })
+
+  $effect(() => {
+    applyMaterials(materials)
+    invalidate()
+  })
+
+  const { start, stop } = useTask('zealsprince-crystal', step.step, { autoStart: false, autoInvalidate: false })
+
+  useTask('zealsprince-render', () => {
+    if (!finished || !refs.camera)
+      return
+
+    if (!post) {
+      post = createComposer(renderer, scene, refs.camera)
+      tunePost(post, look, palette)
+    }
+
+    post.render(size.current.width, size.current.height, renderer.getPixelRatio())
+  }, { stage: renderStage, autoInvalidate: false })
+
+  // The backdrop stays alive behind the article; the frame drops to the
+  // backdrop alone when the specimen is out of view, and stops with the tab
+  $effect(() => {
+    if (finished && !pageHidden) {
       start()
+      invalidate()
+    }
+    else {
+      stop()
     }
   })
 
-  const cameraX = $derived(
-    props.editor
-      ? 0
-      : smoothMouseX / $size.width - 0.5 * mouseInfluence,
-  )
+  // The finished render chain takes over the renderer, and hands it back
+  // exactly as it found it: on teardown, and when Preview goes off in the
+  // editor. One canvas pixel per printed pixel, whatever the display.
+  $effect(() => {
+    if (!finished)
+      return
 
-  const cameraMouseOffsetY = $derived(
-    props.editor
-      ? 0
-      : smoothMouseY / $size.height - 0.5 * mouseInfluence,
-  )
+    return untrack(() => {
+      const ratioBefore = dpr.current
+      const renderingBefore = renderer.domElement.style.imageRendering
+      const rendered = autoRender.current
 
-  const finalCameraY = $derived(
-    props.editor
-      ? 1
-      : 1 + props.scrollY / 500 + cameraMouseOffsetY,
-  )
+      dpr.set(1 / DITHER_PIXEL)
+      renderer.domElement.style.imageRendering = 'pixelated'
+      renderer.transmissionResolutionScale = TRANSMISSION_SCALE
+      autoRender.set(false)
+
+      if (editor)
+        step.reveal(false)
+
+      invalidate()
+
+      return () => {
+        autoRender.set(rendered)
+        dpr.set(ratioBefore)
+        renderer.domElement.style.imageRendering = renderingBefore
+
+        if (editor)
+          step.rest()
+      }
+    })
+  })
+
+  async function prepare(textures: Promise<Textures>) {
+    environment = buildEnvironment(renderer, scene)
+    dressMaterials(materials, await textures, renderer)
+
+    if (refs.camera)
+      await renderer.compileAsync(scene, refs.camera)
+  }
+
+  onMount(() => {
+    let alive = true
+
+    const onVisibility = () => {
+      pageHidden = document.hidden
+    }
+
+    document.addEventListener('visibilitychange', onVisibility)
+
+    // The editor shows the specimen at once
+    if (editor) {
+      step.rest()
+      prepare(textureLoad).catch(() => {}).finally(invalidate)
+
+      return () => {
+        alive = false
+        document.removeEventListener('visibilitychange', onVisibility)
+      }
+    }
+
+    // Two frames, so the backdrop has been shown before the heavy work
+    // starts. compileAsync uses KHR_parallel_shader_compile where the
+    // browser has it, and falls back to a plain compile where it does not.
+    let wait = requestAnimationFrame(() => {
+      wait = requestAnimationFrame(async () => {
+        if (!alive || !refs.camera)
+          return
+
+        try {
+          await prepare(textureLoad)
+        }
+        catch {
+          // A failed precompile just means the first visible frame compiles
+        }
+
+        if (!alive)
+          return
+
+        shown = true
+        step.reveal()
+      })
+    })
+
+    return () => {
+      alive = false
+      cancelAnimationFrame(wait)
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
+  })
+
+  onDestroy(() => {
+    scene.environment = null
+    scene.background = null
+    environment?.dispose()
+
+    post?.dispose()
+    meshes.dispose()
+    materials.dispose()
+    backdrop.dispose()
+    textureLoad.then(disposeTextures)
+  })
 </script>
 
-<T.PerspectiveCamera
-  makeDefault
-  position={[cameraX, finalCameraY, 0]}
-  lookAt={[0, 0, 0]}
-  visible
-  frustumCulled
-  scale={[1, 1, 1.3]}
-/>
+<T.PerspectiveCamera name="Camera" bind:ref={refs.camera} makeDefault position={[0, 0, stage.cameraZ]} fov={stage.fov} near={0.1} far={60} />
 
-<T.Scene position={[0, 0, 0]}>
-  {#each cubes as cube, i (i)}
-    <T.Mesh
-      position={cube.position}
-      rotation={[0, i + cubeRotation * (i / 10), i + cubeRotation * (i / 10)]}
-      scale={[cube.size, cube.size, cube.size]}
-      receiveShadow
-      castShadow
-    >
-      <T.BoxGeometry args={[1, 1, 1]} />
-      <T.MeshBasicMaterial
-        color={props.color}
-        transparent={false}
-        reflectivity={1}
-        wireframe={cube.wireframe}
-      />
-    </T.Mesh>
+<T.DirectionalLight name="Key light" position={[lights.key.x, lights.key.y, lights.key.z]} intensity={lights.keyIntensity} />
+<T.DirectionalLight name="Rim light" position={[lights.rim.x, lights.rim.y, lights.rim.z]} color={highlight} intensity={lights.rimIntensity} />
+<T.AmbientLight name="Ambient light" intensity={lights.ambient} />
+
+<!-- Placed on the specimen by the frame loop, and by its rest in the editor -->
+<T.PointLight name="Lantern" bind:ref={refs.lantern} color={highlight} intensity={byTheme(theme.current, lights.lanternLight, lights.lanternDark)} distance={lights.lanternDistance} decay={lights.lanternDecay} />
+
+<T is={backdrop.mesh} name="Backdrop" visible={finished} />
+
+<T.Group name="Rig" bind:ref={refs.rig} visible={shown}>
+  {#each parts.garden.garden as piece, i (i)}
+    <T.Mesh name={`Garden glass ${i + 1}`} bind:ref={refs.gardenMeshes[i]} geometry={piece.geometry} material={materials.garden[piece.layer]} />
   {/each}
-</T.Scene>
+
+  <T is={meshes.driftMesh} name="Loose petals" />
+  <T is={meshes.motePoints} name="Dust" />
+
+  <T.Group name="Spinner" bind:ref={refs.spinner}>
+    <T.Group name="Specimen" bind:ref={refs.specimen} position={[0, stage.specimenY, 0]}>
+      <T.Mesh name="Island rock" geometry={parts.island.rockGeometry} material={materials.rock} />
+      <T is={meshes.rootMesh} name="Roots" />
+
+      {#each parts.island.hangers as hanger, i (i)}
+        <T.Mesh name={`Hanging stone ${i + 1}`} bind:ref={refs.hangerMeshes[i]} geometry={hanger.geometry} material={materials.rock} />
+      {/each}
+      <T is={meshes.grassMesh} name="Grass" />
+      <T is={meshes.capMesh} name="Mushroom caps" />
+      <T is={meshes.mushroomStemMesh} name="Mushroom stems" />
+      <T is={meshes.outcropMesh} name="Outcrops" />
+
+      {#each meshes.pebbleMeshes as pebble, i (i)}
+        <T is={pebble} name={`Pebbles ${i + 1}`} />
+      {/each}
+
+      <T.Mesh name="Crystal 1" bind:ref={refs.crystalMeshes[0]} geometry={parts.crystals[0].geometry} material={materials.glass} position={[0, 0, 0]} rotation={[0.05, 0.4, -0.1]}>
+        <T.Mesh name="Fractures" geometry={parts.fractureGeometry} material={materials.fracture} renderOrder={5} />
+      </T.Mesh>
+      <T.Mesh name="Crystal 2" bind:ref={refs.crystalMeshes[1]} geometry={parts.crystals[1].geometry} material={materials.glass} position={[-0.95, -1.35, 0.35]} rotation={[0.2, 1.1, 0.55]} />
+      <T.Mesh name="Crystal 3" bind:ref={refs.crystalMeshes[2]} geometry={parts.crystals[2].geometry} material={materials.glass} position={[0.9, -1.5, -0.15]} rotation={[-0.15, 2.2, -0.62]} />
+
+      {#each parts.crystals.slice(3) as piece, i (i)}
+        <T.Mesh name={`Cluster crystal ${i + 1}`} bind:ref={refs.crystalMeshes[i + 3]} geometry={piece.geometry} material={materials.glass} position={piece.position} rotation={piece.rotation} />
+      {/each}
+
+      {#each meshes.petalMeshes as petal, i (i)}
+        <T is={petal.mesh} name={`Petals ${petal.name}`} />
+      {/each}
+
+      {#each meshes.centreMeshes as centre, i (i)}
+        <T is={centre.mesh} name={`Flower centres ${i + 1}`} />
+      {/each}
+
+      {#each meshes.leafMeshes as leaf, i (i)}
+        <T is={leaf} name={`Leaves ${i + 1}`} />
+      {/each}
+
+      <T.Mesh name="Stems" geometry={meshes.stemGeometry} material={materials.stem} />
+    </T.Group>
+  </T.Group>
+</T.Group>
+
+{#each parts.glints.glints as glint, i (i)}
+  <T is={glint.sprite} name={`Glint ${i + 1}`} />
+{/each}
+
+<T is={backdrop.veil} name="Veil" />

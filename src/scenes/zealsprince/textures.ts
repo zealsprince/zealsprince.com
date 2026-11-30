@@ -1,0 +1,52 @@
+import type { Scene, Texture, WebGLRenderer } from 'three'
+import type { Textures } from './materials'
+import { PMREMGenerator, RepeatWrapping, SRGBColorSpace, TextureLoader } from 'three'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { CENTRE_SHEET, LEAF_SHEET, MOSS_TEXTURE, PETAL_SHEET, ROCK_TEXTURE } from './dials'
+
+// Every texture loads straight away, and the reveal waits on all of them, so
+// nothing pops in after the veil lifts. A texture that fails comes back
+// undefined and its surface keeps its plain tint.
+export function loadTextures(renderer: WebGLRenderer): Promise<Textures> {
+  const loader = new TextureLoader()
+
+  const load = (url: string, repeat = false): Promise<Texture | undefined> => loader.loadAsync(url).then((texture) => {
+    texture.colorSpace = SRGBColorSpace
+    texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy())
+
+    if (repeat) {
+      texture.wrapS = RepeatWrapping
+      texture.wrapT = RepeatWrapping
+    }
+
+    return texture
+  }).catch(() => undefined)
+
+  return Promise.all([
+    load(PETAL_SHEET),
+    load(LEAF_SHEET),
+    load(CENTRE_SHEET),
+    load(ROCK_TEXTURE, true),
+    load(MOSS_TEXTURE, true),
+  ]).then(([petals, leaves, centres, rock, moss]) => ({ petals, leaves, centres, rock, moss }))
+}
+
+export function disposeTextures(textures: Textures) {
+  for (const texture of Object.values(textures))
+    texture?.dispose()
+}
+
+// Transmission needs something to refract and facets need something to
+// reflect: a room built in code, no HDR to download. Rendering it into a
+// cube map is slow, so it is built after the first frame is up.
+export function buildEnvironment(renderer: WebGLRenderer, scene: Scene): Texture {
+  const pmrem = new PMREMGenerator(renderer)
+  const room = new RoomEnvironment()
+  const environment = pmrem.fromScene(room, 0.04).texture
+
+  scene.environment = environment
+  room.dispose()
+  pmrem.dispose()
+
+  return environment
+}

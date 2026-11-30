@@ -1,0 +1,36 @@
+// Everything here is scoped to the me page. A kit stylesheet stays loaded
+// after you navigate away, so an unscoped rule would leak onto the next page.
+main[data-kit='me'] {
+  // Faint paper grain, an SVG turbulence tile rather than an image file
+  --me-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0 0.12 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  // Ink for captions and notes, a step quieter than the body
+  --me-pencil: #6e5a43;
+
+  --heading-weight: 420;
+  --heading-transform: none;
+  --heading-tracking: -0.01em;
+  --heading-rule: none;
+  --measure: 62ch;
+
+  // Thin enough that the scene's colour comes through behind the article,
+  // and blurred hard so its printed pixels turn into a soft wash
+  --content-surface: var(--me-grain), color-mix(in srgb, var(--color-background) 78%, transparent);
+  --content-filter: blur(22px);
+  --content-edge: none;
+
+  .markdown {
+    line-height: 1.75;
+  }
+
+  .markdown a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+}
+
+:root.dark main[data-kit='me'] {
+  --me-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.95 0 0 0 0 0.8 0 0 0 0 0.55 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --me-pencil: #a8957a;
+}

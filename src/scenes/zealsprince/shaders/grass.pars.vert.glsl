@@ -1,0 +1,21 @@
+attribute vec3 aRoot;
+attribute vec4 aShape;
+attribute vec2 aLean;
+attribute vec2 aSway;
+attribute vec3 aTone;
+attribute float aKind;
+uniform vec2 uHead;
+uniform vec3 uSeedHead;
+uniform float uOverhang;
+uniform float uRounding;
+uniform vec3 uGrassBase;
+uniform vec3 uGrassTip;
+uniform vec3 uGrassLook;
+uniform vec2 uTurn;
+uniform sampler2D uMoss;
+uniform float uTextured;
+uniform float uScale;
+varying vec3 vGrass;
+
+#include ./chunks/wind.glsl;
+#include ./chunks/patches.glsl;

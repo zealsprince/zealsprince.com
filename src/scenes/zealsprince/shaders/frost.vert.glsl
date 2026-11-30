@@ -1,0 +1,2 @@
+vAlong = aAlong;
+vFrost = aFrost;
