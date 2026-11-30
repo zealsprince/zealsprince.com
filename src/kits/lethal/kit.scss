@@ -1,0 +1,151 @@
+// Everything here is scoped to the Lethal Company page. A kit stylesheet stays
+// loaded after you navigate away, so an unscoped rule would leak.
+//
+// Two readings of the same documents. Dark is the ship's terminal: warm
+// phosphor on a near black screen, scanlines, glow. Light is what the same
+// terminal prints: form stock, dot-matrix display type, typed body, stamp red.
+
+main[data-kit='lethal'] {
+  --lc-display: 'VT323', ui-monospace, monospace;
+  --lc-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  // Shared by both themes. The tape reads as tape on screen and on paper.
+  --lc-hazard: #e0ad22;
+  --lc-hazard-ink: #15110d;
+
+  font-family: var(--lc-mono);
+  font-size: 0.95rem;
+
+  --font-display: var(--lc-display);
+  --heading-weight: 400;
+  --heading-transform: uppercase;
+  --heading-tracking: 0.04em;
+  --heading-rule: none;
+  --measure: 66ch;
+  --border-radius: 0;
+
+  .markdown {
+    line-height: 1.75;
+
+    // Monospace justified opens rivers, so the whole page stays ragged
+    p {
+      text-align: start;
+      hyphens: manual;
+    }
+
+    h2 {
+      font-size: 2.6rem;
+      line-height: 1;
+    }
+  }
+
+  ::selection {
+    background: var(--color-link);
+    color: var(--color-background);
+  }
+
+  // ── Shared primitives ──
+
+  // Diagonal warning tape. Set the height on the element.
+  .lc-tape {
+    display: block;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--lc-hazard) 0 14px,
+      var(--lc-hazard-ink) 14px 28px
+    );
+  }
+
+  // A small uppercase label, the kind printed on a panel or a form field
+  .lc-label {
+    font-family: var(--lc-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--lc-dim);
+  }
+
+  // A rubber stamp on paper, a lit tag on the screen
+  .lc-stamp {
+    display: inline-block;
+    padding: 0.15em 0.55em 0.05em;
+    border: 2px solid currentColor;
+    color: var(--color-link);
+    font-family: var(--lc-display);
+    font-size: 1.35rem;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  // Terminal glass. Scanlines and a vignette laid over whatever the element
+  // holds; the element needs position relative and isolation.
+  .lc-crt::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    background:
+      repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.28) 0 1px, transparent 1px 3px),
+      radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.5) 100%);
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px dashed var(--color-link);
+    outline-offset: 3px;
+  }
+}
+
+:root.dark main[data-kit='lethal'] {
+  --lc-panel: rgb(16 10 8 / 0.92);
+  --lc-panel-solid: #100a08;
+  --lc-line: #4b2b22;
+  --lc-dim: #a8957e;
+  --lc-glow: 0 0 0.35em rgb(232 80 63 / 0.55);
+  --lc-glow-soft: 0 0 0.4em rgb(246 231 208 / 0.28);
+
+  --content-surface: color-mix(in srgb, var(--color-background) 94%, transparent);
+  --content-filter: blur(6px);
+  --content-edge: 1px solid #4b2b22;
+
+  .lc-stamp {
+    text-shadow: var(--lc-glow);
+    box-shadow: var(--lc-glow), inset 0 0 0.6em rgb(232 80 63 / 0.2);
+  }
+}
+
+:root.light main[data-kit='lethal'] {
+  --lc-panel: #f6f1e6;
+  --lc-panel-solid: #f6f1e6;
+  --lc-line: #2a2219;
+  --lc-dim: #5e5244;
+  --lc-glow: none;
+  --lc-glow-soft: none;
+
+  // Faint paper fibre, no texture image
+  --content-surface:
+    repeating-linear-gradient(0deg, rgb(60 40 20 / 0.025) 0 1px, transparent 1px 4px),
+    var(--color-background);
+  --content-filter: none;
+  --content-edge: 1px solid #2a2219;
+
+  // No glass on paper
+  .lc-crt::after {
+    display: none;
+  }
+
+  // Ink stamps sit at an angle and never quite print evenly
+  .lc-stamp {
+    border-width: 3px;
+    rotate: -4deg;
+    mask-image: repeating-linear-gradient(
+      115deg,
+      #000 0 7px,
+      rgb(0 0 0 / 0.72) 7px 9px,
+      #000 9px 15px
+    );
+  }
+}

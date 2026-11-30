@@ -2,6 +2,7 @@ export enum SceneName {
   SceneIndex = 'SceneIndex',
   SceneCubes = 'SceneCubes',
   SceneZealsprince = 'SceneZealsprince',
+  SceneLethal = 'SceneLethal',
 }
 
 export interface SceneProps {
