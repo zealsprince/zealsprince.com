@@ -1,0 +1,103 @@
+// Everything here is scoped to the rox page. A kit stylesheet stays loaded
+// after you navigate away, so an unscoped rule would leak onto the next page.
+//
+// The --rx-* set is rox's own token ladder, role for role from
+// rox-design/src/palette.rs: dark is the app default, light its designed
+// counterpart. Every panel on the page paints from these, and the cover demo
+// overrides them locally.
+main[data-kit='rox'] {
+  --rx-accent: #ffb300;
+  --rx-highlight: #facc15;
+  --rx-root: #121212;
+  --rx-panel: #181818;
+  --rx-header: #1c1c1c;
+  --rx-control: #2a2a2a;
+  --rx-border: #333333;
+  --rx-text: #c0c0c0;
+  --rx-bright: #e0e0e0;
+  --rx-dim: #9a9a9a;
+  --rx-muted: #808080;
+  --rx-on-accent: #121212;
+
+  --heading-weight: 600;
+  --heading-transform: none;
+  --heading-tracking: -0.01em;
+  --border-radius: 0;
+  --content-surface: color-mix(in srgb, var(--rx-root) 94%, transparent);
+  --content-filter: blur(24px);
+  --content-edge: 1px solid var(--rx-border);
+
+  // The dot field and accent glow behind rox.music's hero, in place of a
+  // scene. Dots on an 8px grid, faded out at both ends so they never meet the
+  // bar above or the article below as a hard edge.
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 60% 45% at 50% 46%, color-mix(in srgb, var(--rx-accent) 16%, transparent), transparent 70%),
+      radial-gradient(color-mix(in srgb, var(--rx-border) 55%, transparent) 1px, transparent 1px) 0 0 / 8px 8px;
+    mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 72%, transparent);
+  }
+
+  // Section headings read like a panel's tab: the label, then the hairline
+  // the shell draws after it, with the accent marking the active edge
+  .markdown h2 {
+    position: relative;
+    padding-bottom: 0.35em;
+    font-size: 1.35rem;
+    color: var(--rx-bright);
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 2.5rem;
+      height: 2px;
+      background: var(--rx-accent);
+    }
+
+    &::after {
+      align-self: flex-end;
+      margin-bottom: calc(-0.35em + 0.5px);
+      background-color: var(--rx-border);
+    }
+  }
+
+  .markdown p,
+  .markdown li {
+    color: var(--rx-text);
+  }
+
+  .markdown strong {
+    color: var(--rx-bright);
+    font-weight: 600;
+  }
+
+  .markdown code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+}
+
+:root.light main[data-kit='rox'] {
+  --rx-accent: #b07d00;
+  --rx-highlight: #1f1f1f;
+  --rx-root: #ededed;
+  --rx-panel: #e7e7e7;
+  --rx-header: #e3e3e3;
+  --rx-control: #d5d5d5;
+  --rx-border: #b3b3b3;
+  --rx-text: #3f3f3f;
+  --rx-bright: #1a1a1a;
+  // Darkened from the app's #656565 and #7f7f7f, the way rox.music does, so
+  // the dim and muted ink still clears AA on #ededed where it carries copy
+  --rx-dim: #5f5f5f;
+  --rx-muted: #666666;
+  // rox pairs #fafafa with the light accent, which is fine for its own
+  // chrome but fails AA for normal text on this page. Dark ink, as rox.music.
+  --rx-on-accent: #121212;
+}
