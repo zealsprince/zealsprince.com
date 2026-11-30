@@ -192,6 +192,13 @@
     z-index: 100;
   }
 
+  /* Studio's panes are fixed and as tall as their content. A scene with a lot
+     of static state runs off the bottom of the window, so they scroll. */
+  :global(body > .tp-dfwv) {
+    max-height: calc(100vh - 72px - 5rem);
+    overflow-y: auto;
+  }
+
   .threalte-container {
     opacity: 0;
     transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);

@@ -1,3 +1,5 @@
+import type { ContentBlock } from '$/lib/blocks'
+import type { Kit } from '$/lib/kits'
 import type { Component } from 'svelte'
 
 export interface RawLink {
@@ -32,6 +34,8 @@ export interface Frontmatter {
   date?: string | Date // Unquoted in YAML this arrives as a Date, quoted as a string
   scene?: string | null
   style?: string
+  /** Page kit, a directory under `src/kits`. Gives the page its own hero and components. */
+  kit?: string
   order?: number
   category?: Category // Category field for content organization
   hidden?: boolean // Keeps the page out of navigation, the sitemap and search results
@@ -72,19 +76,15 @@ export interface Crumb {
   href: string
 }
 
-export interface ContentDirective {
-  name: string
-  props: Record<string, any>
-  id: string
-}
-
 export interface ContentData {
-  html: string
+  /** The page body in order: rendered markdown runs and embedded components. */
+  blocks: ContentBlock[]
   gallery: GallerySection[]
   frontmatter: Frontmatter
   scene: string | null
   links: RawLink[] // Raw links from frontmatter
-  components?: ContentDirective[] // Dynamic components embedded in the markdown
+  /** Resolved in the universal load, so it is absent from the server's half. */
+  kit?: Kit
 }
 
 // Data structure for page components, extending ContentData

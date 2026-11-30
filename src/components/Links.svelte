@@ -2,6 +2,7 @@
   import type { RawLink } from '$types/Content'
 
   import type { Component } from 'svelte'
+  import { editorAvailable } from '$/lib/client/editor'
 
   import {
     Si500px,
@@ -71,7 +72,7 @@
       .filter(link => link.iconComponent !== null)
 
     // Add custom editor link in development mode
-    if (import.meta.env.DEV && typeof window !== 'undefined') {
+    if (import.meta.env.DEV && editorAvailable()) {
       const url = new URL(window.location.href)
       url.searchParams.set('editor', 'true')
       result.push({

@@ -40,6 +40,7 @@
     border-top: 1px solid var(--color-secondary);
     padding-block: var(--space-md);
     margin-top: var(--space-2xl);
+    font-family: var(--font-shell);
   }
 
   .inner {

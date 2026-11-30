@@ -28,6 +28,10 @@
 
 				document.documentElement.classList.remove('light', 'dark');
 				document.documentElement.classList.add(theme);
+
+				// Content blocks fade up on scroll, unless the visitor asked for less motion
+				if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+					document.documentElement.classList.add('reveal');
 			})();
 		</script>
 

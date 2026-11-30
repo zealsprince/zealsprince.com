@@ -1,64 +1,18 @@
-import type { ContentData, ContentDirective, Frontmatter, GallerySection } from '$types/Content'
+import type { ContentBlock } from '$lib/blocks'
+import type { ContentData, Frontmatter, GallerySection } from '$types/Content'
 import fs from 'node:fs/promises'
+import { BLOCK_COMPONENTS, isBlockComponent, isKitBlock } from '$lib/blocks'
 import { pagePath } from '$lib/site'
 import { error } from '@sveltejs/kit'
 import matter from 'gray-matter'
-import yaml from 'js-yaml'
 import { marked } from 'marked'
 import markedKatex from 'marked-katex-extension'
 import { draftSlugs, isDraft, resolveContentFile } from './content'
+import { findDirectives } from './directives'
 
 // marked.use registers on the global instance, so this runs once per module
 // and not once per page.
 marked.use(markedKatex())
-
-/**
- * Props inside `::name{...}::` are parsed as a YAML flow mapping rather than
- * JSON, so `{columns: 3}` works and you are not forced to quote every key the
- * way `{"columns": 3}` demanded. Same dialect as the frontmatter above it.
- */
-function parseProps(componentName: string, propsStr: string): Record<string, any> {
-  try {
-    const parsed = yaml.load(`{${propsStr}}`)
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed))
-      return parsed as Record<string, any>
-
-    console.warn(`Props for component ${componentName} are not a mapping, ignoring them`)
-  }
-  catch (e) {
-    console.warn(`Failed to parse props for component ${componentName}:`, e)
-  }
-
-  return {}
-}
-
-// Parse component directives from markdown
-function parseComponents(content: string): { content: string, components: ContentDirective[] } {
-  const components: ContentDirective[] = []
-  const componentRegex = /::(\w+)(?:\{([^}]*)\})?(?:\n([\s\S]*?)\n)?::/g
-
-  let componentCounter = 0
-  const processedContent = content.replace(componentRegex, (_match, componentName, propsStr, children) => {
-    const id = `component-${componentCounter++}`
-    const props: Record<string, any> = propsStr ? parseProps(componentName, propsStr) : {}
-
-    // Add children as a prop if present
-    if (children && children.trim()) {
-      props.children = children.trim()
-    }
-
-    components.push({
-      name: componentName,
-      props,
-      id,
-    })
-
-    // Replace with placeholder
-    return `<div class="component-placeholder" data-component-id="${id}"></div>`
-  })
-
-  return { content: processedContent, components }
-}
 
 /**
  * Unwrap links that point at a page this build left out.
@@ -82,6 +36,56 @@ function softenDraftLinks(html: string, drafts: Set<string>): string {
 
     return acc.replace(pattern, '$1')
   }, html)
+}
+
+/**
+ * Split a markdown body into blocks: runs of rendered markdown and the
+ * components written into it as directives, in document order.
+ *
+ * Each run is rendered on its own, so a directive always sits between
+ * paragraphs rather than inside one. A directive naming a component that is
+ * not registered is dropped with a warning, which is what you want at build
+ * time: the page still ships, minus the typo. Names carrying the page's kit
+ * prefix are let through for the kit to resolve.
+ */
+async function buildBlocks(source: string, drafts: Set<string>, kit?: string): Promise<ContentBlock[]> {
+  const blocks: ContentBlock[] = []
+  let cursor = 0
+  let counter = 0
+
+  const render = async (markdown: string) =>
+    softenDraftLinks(await marked.parse(markdown), drafts)
+
+  const pushHtml = async (markdown: string) => {
+    if (!markdown.trim())
+      return
+
+    blocks.push({ kind: 'html', html: await render(markdown) })
+  }
+
+  for (const directive of findDirectives(source)) {
+    await pushHtml(source.slice(cursor, directive.start))
+    cursor = directive.end
+
+    const shared = isBlockComponent(directive.name)
+    if (!shared && !isKitBlock(kit, directive.name)) {
+      console.warn(`Unknown content component ::${directive.name}, dropped`)
+      continue
+    }
+
+    // A kit component always gets its body. Shared ones say whether they want it.
+    const wantsBody = shared ? BLOCK_COMPONENTS[directive.name].body === 'markdown' : true
+
+    const props = { ...directive.props }
+    if (wantsBody && directive.body)
+      props.html = await render(directive.body)
+
+    blocks.push({ kind: 'component', name: directive.name, props, id: `block-${counter++}` })
+  }
+
+  await pushHtml(source.slice(cursor))
+
+  return blocks
 }
 
 /**
@@ -127,13 +131,9 @@ export async function loadContent(slug: string): Promise<ContentData> {
   if (isDraft(frontmatter))
     throw error(404, 'Markdown file not found')
 
-  // Parse components before processing markdown
-  const { content: contentWithPlaceholders, components } = parseComponents(content)
-
-  const parsed = await marked.parse(contentWithPlaceholders, {}) // Await the promise from marked.parse
-  const html = softenDraftLinks(parsed, await draftSlugs())
+  const blocks = await buildBlocks(content, await draftSlugs(), frontmatter.kit)
 
   const scene = frontmatter.scene ?? null
   const links = frontmatter.links ?? []
-  return { html, gallery: parseGallery(frontmatter.gallery), frontmatter, scene, links, components }
+  return { blocks, gallery: parseGallery(frontmatter.gallery), frontmatter, scene, links }
 }

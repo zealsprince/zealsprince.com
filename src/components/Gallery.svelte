@@ -17,7 +17,7 @@
       <div class="gallery-section">
         {#each section.items as img (img.image)}
           <a href={img.url ?? img.image} target="_blank" rel="noopener">
-            <img src={img.image} alt={img.name || 'Gallery'} />
+            <img src={img.image} alt={img.name || 'Gallery'} loading="lazy" decoding="async" />
           </a>
         {/each}
       </div>

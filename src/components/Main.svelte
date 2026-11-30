@@ -1,21 +1,10 @@
 <script lang="ts">
-  import type { ContentData, ContentDirective, GallerySection, NavItem } from '$types/Content'
+  import type { ContentBlock } from '$/lib/blocks'
+  import type { ContentData, GallerySection, NavItem } from '$types/Content'
   import { theme } from '$/lib/client/theme.svelte'
   import { buildCrumbs, slugFromPath } from '$/lib/navigation'
-  import { getPalette, getPalettePair, paletteStyleTag } from '$/lib/palettes'
-  import { structuredDataTag } from '$/lib/schema'
-  import {
-    absolute,
-    isoDate,
-    resolvePageTitle,
-    SITE_AUTHOR,
-    SITE_DESCRIPTION,
-    SITE_IMAGE,
-    SITE_LOCALE,
-    SITE_NAME,
-    SITE_ORIGIN,
-    SITE_TWITTER,
-  } from '$/lib/site'
+  import { getPalette } from '$/lib/palettes'
+  import { HOME_SLUG, pagePath } from '$/lib/site'
   import { SceneName } from '$/types/Scene'
   import { page } from '$app/state'
   import { onMount } from 'svelte'
@@ -23,6 +12,7 @@
   import Content from './Content.svelte'
   import Footer from './Footer.svelte'
   import Gallery from './Gallery.svelte'
+  import Head from './Head.svelte'
   import Links from './Links.svelte'
   import Navigation from './Navigation.svelte'
   import ThemeToggle from './ThemeToggle.svelte'
@@ -36,21 +26,7 @@
 
   const { data, editor = false }: Props = $props()
 
-  const pageTitle = $derived(resolvePageTitle(data.frontmatter))
-  const pageDescription = $derived(
-    data.frontmatter?.description ?? SITE_DESCRIPTION,
-  )
-  const pageImage = $derived(absolute(data.frontmatter?.image ?? SITE_IMAGE))
-  // page.url.pathname already carries the trailing slash from the kit config
-  const canonical = $derived(`${SITE_ORIGIN}${page.url.pathname}`)
   const isHome = $derived(page.url.pathname === '/')
-
-  // `hidden` keeps a page out of the menu and the sitemap, but the page is
-  // still prerendered and reachable, so it needs telling not to be indexed too.
-  const noindex = $derived(data.frontmatter?.hidden === true)
-
-  const isPost = $derived(data.frontmatter?.category === 'Blog')
-  const published = $derived(isoDate(data.frontmatter?.date))
 
   // Layout data, so it is here on the error page too
   const navItems: NavItem[] = $derived(page.data?.navItems ?? [])
@@ -60,22 +36,18 @@
     data.frontmatter?.navigation || data.frontmatter?.heading || '',
   )
 
-  const jsonLd = $derived(structuredDataTag({
-    frontmatter: data.frontmatter ?? {},
-    canonical,
-    title: pageTitle,
-    description: pageDescription,
-    image: pageImage,
-    isHome,
-    crumbs,
-    currentLabel,
-  }))
+  // What the trail shows. The menu files every page under a section, so the
+  // trail leads with that instead of the home page's name: zealsprince sits
+  // under About, not under Andrew Lake. The structured data keeps the real
+  // page hierarchy, which is what a crawler wants.
+  const section = $derived(data.frontmatter?.category ?? 'About')
+  const sectionHref = $derived(isHome ? undefined : pagePath(HOME_SLUG))
+  const trailCrumbs = $derived(crumbs.filter(crumb => crumb.slug !== HOME_SLUG))
 
   // Derived, not copied into $state by an effect. Effects do not run during
   // SSR, so the effect version prerendered every page with an empty body and
   // only filled it in once the client hydrated.
-  const content = $derived(editor ? '' : (data.html ?? ''))
-  const components: ContentDirective[] = $derived(editor ? [] : (data.components ?? []))
+  const blocks: ContentBlock[] = $derived(editor ? [] : (data.blocks ?? []))
   const gallery: GallerySection[] = $derived(editor ? [] : (data.gallery ?? []))
 
   let minifyHeader: boolean = $state(false)
@@ -83,19 +55,22 @@
 
   const styleClass = $derived(data.frontmatter?.style ?? '')
 
-  // Scene is used in both modes
-  const scene: SceneName = $derived((data.scene as SceneName) ?? SceneName.SceneIndex)
+  // The page's own stage and components, when it has a kit. The name goes on
+  // <main> so a kit's stylesheet can scope itself to its own page.
+  const kit = $derived(editor ? undefined : data.kit)
+  const kitName = $derived(kit ? data.frontmatter?.kit : undefined)
+  const Stage = $derived(kit?.stage)
+
+  // Scene is used in both modes. `scene: none` in the frontmatter is a page
+  // that draws its own backdrop, so it gets no WebGL canvas at all.
+  const sceneless = $derived(data.scene === 'none')
+  const scene: SceneName = $derived(
+    sceneless ? SceneName.SceneIndex : ((data.scene as SceneName) ?? SceneName.SceneIndex),
+  )
 
   // Drives the scene mesh colour. The CSS custom properties come from
   // paletteStyleTag, which emits both themes at once.
   const palette = $derived(getPalette(data.frontmatter?.style, theme.current))
-
-  // theme-color is emitted per scheme rather than following the toggle, because
-  // the pages are prerendered and a single reactive tag bakes in whichever
-  // theme the server happened to render. Media-scoped tags are right from first
-  // paint for anyone on their OS setting, which is nearly everyone. Someone who
-  // pins the opposite theme gets a browser chrome colour that lags the page.
-  const palettePair = $derived(getPalettePair(data.frontmatter?.style))
 
   function handleScroll() {
     if (editor)
@@ -128,51 +103,6 @@
   })
 </script>
 
-<svelte:head>
-  <title>{pageTitle}</title>
-  <meta name="description" content={pageDescription} />
-  <meta name="author" content={SITE_AUTHOR} />
-  <link rel="canonical" href={canonical} />
-  {#if noindex}
-    <meta name="robots" content="noindex, follow" />
-  {/if}
-
-  <meta property="og:title" content={pageTitle} />
-  <meta property="og:description" content={pageDescription} />
-  <meta property="og:type" content={isPost ? 'article' : 'website'} />
-  <meta property="og:site_name" content={SITE_NAME} />
-  <meta property="og:locale" content={SITE_LOCALE} />
-  <meta property="og:url" content={canonical} />
-  <meta property="og:image" content={pageImage} />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content={pageTitle} />
-  {#if isPost}
-    <meta property="article:author" content={SITE_AUTHOR} />
-    {#if published}
-      <meta property="article:published_time" content={published} />
-    {/if}
-  {/if}
-
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:site" content={SITE_TWITTER} />
-  <meta name="twitter:creator" content={SITE_TWITTER} />
-  <meta name="twitter:title" content={pageTitle} />
-  <meta name="twitter:description" content={pageDescription} />
-  <meta name="twitter:image" content={pageImage} />
-
-  <meta name="theme-color" content={palettePair.light.background} media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content={palettePair.dark.background} media="(prefers-color-scheme: dark)" />
-
-  <!-- Page palette, both themes. Inline so it lands before first paint,
-       unlike the stylesheet link this replaced. -->
-  <!-- eslint-disable-next-line svelte/no-at-html-tags -- generated from a static palette map -->
-  {@html paletteStyleTag(styleClass)}
-
-  <!-- eslint-disable-next-line svelte/no-at-html-tags -- JSON.stringify output with `<` escaped -->
-  {@html jsonLd}
-</svelte:head>
-
 {#if editor}
   <!-- Editor Mode: Only Threalte, configured for editing -->
   <main class="editor-mode">
@@ -180,10 +110,12 @@
   </main>
 {:else}
   <!-- Default Content Display -->
-  <main class={styleClass}>
-    <div class="scene">
-      <Threalte {scene} sceneColor={palette.scene} />
-    </div>
+  <main class={styleClass} data-kit={kitName}>
+    {#if !sceneless}
+      <div class="scene">
+        <Threalte {scene} sceneColor={palette.scene} />
+      </div>
+    {/if}
 
     <!-- Three slots: menu, where you are, appearance. The trail takes the
          middle so it stays centred regardless of how wide either control is. -->
@@ -196,7 +128,7 @@
           <!-- Rises from below, following the direction the page just scrolled,
                rather than dropping in against it. -->
           <div transition:fly={{ y: 20, duration: 200, opacity: 0 }}>
-            <Trail {crumbs} current={currentLabel} />
+            <Trail {section} {sectionHref} crumbs={trailCrumbs} current={currentLabel} />
           </div>
         {/if}
       </div>
@@ -205,34 +137,34 @@
       </div>
     </div>
 
+    <!-- Same frame on every page: the title bottom left, the links bottom
+         right, and whatever the page wants to show in the room between. -->
     <section class="hero">
-      {#if !minifyHeader}
-        <div
-          class="hero-inner shell"
-          in:fly={{ y: -60, duration: 700, opacity: 0 }}
-          out:fly={{ y: -60, duration: 200, opacity: 0 }}
-        >
-          <a class="hero-title" href="#content" onclick={scrollToContent}>
-            <h1 class="heading">{data.frontmatter.heading}</h1>
-          </a>
+      {#if Stage}
+        <div class="hero-stage">
+          <Stage frontmatter={data.frontmatter} />
         </div>
       {/if}
 
-      <!-- Inside the hero, so they scroll away with it. Fixed positioning left
-           them floating over the article the whole way down. -->
-      <div class="hero-links">
-        <Links links={data.links} />
+      <div class="hero-foot">
+        <a class="hero-title" class:away={minifyHeader} href="#content" onclick={scrollToContent}>
+          <h1 class="heading">{data.frontmatter.heading}</h1>
+  <Head frontmatter={data.frontmatter ?? {}} {crumbs} {currentLabel} />      </a>
+
+        <div class="hero-links">
+          <Links links={data.links} />
+        </div>
       </div>
     </section>
 
     <div id="content" class="content" bind:this={contentBody}>
-      <article class="shell">
+      <article>
         <div class="markdown prose">
-          <Content html={content} {components} />
+          <Content {blocks} kitBlocks={kit?.blocks} />
         </div>
 
-        {#if gallery.length > 0}
-          <div class="gallery">
+        {#if gallery.length > 0 && !kit?.ownsGallery}
+          <div class="gallery shell">
             <Gallery images={gallery} />
           </div>
         {/if}
@@ -270,14 +202,16 @@
     left: 0;
     right: 0;
     z-index: 30;
-    /* Equal outer columns, so the middle one is centred on the viewport rather
-       than on whatever space the controls happen to leave. */
+    /* Menu, then the trail straight after it, then the toggle pushed to the
+       far side. Phones centre the trail instead, see the media query. */
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: auto 1fr auto;
     align-items: center;
     gap: var(--space-md);
     padding: var(--space-md) var(--space-lg);
     pointer-events: none;
+    /* Pinned, so a kit that changes the page's type leaves the bar alone */
+    font-family: var(--font-shell);
 
     > * {
       pointer-events: auto;
@@ -306,7 +240,7 @@
   .chrome-center {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     min-width: 0;
   }
 
@@ -316,37 +250,57 @@
     justify-self: end;
   }
 
-  /* Hero. Centered rather than pinned to a corner, so the scene reads as a
-     backdrop for something instead of empty space with a label on it. */
+  /* Hero. One frame for every page, so the pages can differ in what they show
+     without the title and links moving around between them. */
   .hero {
+    /* One line of title plus the padding around it. Kits size their stage
+       against --stage-height, so it has to be known without measuring. */
+    --hero-title-size: clamp(2rem, 4.2vw, var(--font-size-lg));
+    --hero-foot: calc(var(--hero-title-size) + var(--space-md) + var(--space-lg));
+    --stage-height: calc(100svh - var(--chrome-height) - var(--hero-foot) - var(--space-md));
+
     position: relative;
     z-index: 5;
     width: 100%;
-    min-height: 100vh;
+    min-height: 100svh;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    /* Bottom weighted rather than dead centre. Perfectly centred type left the
-       block floating with nothing under it; sitting it above the links makes
-       the two read as one group and gives the scene the room instead. */
-    justify-content: flex-end;
-    padding-bottom: calc(var(--space-lg) + 4.5rem);
-    text-align: center;
   }
 
-  .hero-inner {
-    position: relative;
-    z-index: 1;
+  .hero-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+    padding: calc(var(--chrome-height) + var(--space-md)) var(--gutter) 0;
+  }
+
+  .hero-foot {
+    /* Pushed down when there is no stage above it to do the pushing */
+    margin-top: auto;
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-2xs);
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding: var(--space-md) var(--gutter) var(--space-lg);
+    font-family: var(--font-shell);
   }
 
-  /* The title is the scroll affordance, same as it was before. */
+  /* The title is the scroll affordance, same as it was before. It fades with
+     a class instead of leaving the DOM, so the stage above it never resizes. */
   .hero-title {
     display: block;
+    min-width: 0;
     color: inherit;
+    transition:
+      opacity 0.7s ease,
+      transform 0.7s ease;
+
+    &.away {
+      opacity: 0;
+      transform: translateY(-60px);
+      transition-duration: 0.2s;
+    }
 
     &:hover .heading {
       color: var(--color-link);
@@ -355,34 +309,29 @@
 
   .heading {
     color: var(--color-primary);
-    /* Half of --font-size-xl. The hero is the one place the scene gets to be
-       the subject, and at 8rem the type was taking the room it needed. */
-    font-size: var(--font-size-lg);
+    font-size: var(--hero-title-size);
     font-weight: var(--font-weight-light);
-    line-height: 1.05;
+    line-height: 1;
     text-transform: uppercase;
     margin: 0;
     max-width: 100%;
     overflow-wrap: break-word;
-    hyphens: auto;
     transition: color 0.2s ease;
   }
 
   .hero-links {
-    position: absolute;
-    bottom: var(--space-lg);
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 6;
+    flex: none;
+    /* Sits on the title's baseline instead of the bottom of its line box */
+    padding-bottom: calc(var(--hero-title-size) * 0.12);
   }
 
   .content {
     position: relative;
     width: 100%;
     min-height: 60vh;
-    border-top: 1px solid var(--color-secondary);
-    background: color-mix(in srgb, var(--color-background) 88%, transparent);
-    backdrop-filter: blur(20px);
+    border-top: var(--content-edge, 1px solid var(--color-secondary));
+    background: var(--content-surface, color-mix(in srgb, var(--color-background) 88%, transparent));
+    backdrop-filter: var(--content-filter, blur(20px));
     z-index: 5;
     display: flex;
     flex-direction: column;
@@ -390,11 +339,13 @@
     padding-top: var(--space-2xl);
   }
 
-  /* Single centered column. The gallery used to be a 250px sidebar next to the
-     prose, which squeezed both; it now runs the full width below it. */
+  article {
+    width: 100%;
+  }
+
+  /* Full width. The column widths come from the grid on .content-blocks in
+     app.scss, which is what lets a block break out of the reading measure. */
   .prose {
-    max-width: var(--measure);
-    margin-inline: auto;
     color: var(--color-text);
   }
 
@@ -419,17 +370,37 @@
       padding: var(--space-sm) var(--space-md);
     }
 
-    /* No heading step here any more. It used to drop 8rem to 4rem, and 4rem is
-       now the desktop size, so the small screens are unchanged. */
-
     .content {
       padding-top: var(--space-xl);
     }
   }
 
-  @media (max-width: vars.$breakpoint-sm) {
-    .heading {
-      font-size: var(--font-size-md);
+  /* A long title and the links do not fit on one line on a phone */
+  @media (max-width: vars.$breakpoint-md) {
+    /* Equal outer columns, so the page name is centred on the screen rather
+       than on whatever space the controls happen to leave */
+    .chrome {
+      grid-template-columns: 1fr auto 1fr;
+    }
+
+    .chrome-center {
+      justify-content: center;
+    }
+
+    // The links drop under the title, so the foot is a row taller and the
+    // stage has to give that up
+    .hero {
+      --hero-foot: calc(var(--hero-title-size) + var(--space-md) + var(--space-lg) + 2.75rem);
+    }
+
+    .hero-foot {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .hero-links {
+      align-self: flex-end;
+      padding-bottom: 0;
     }
   }
 </style>

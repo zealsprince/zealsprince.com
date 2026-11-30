@@ -32,7 +32,7 @@ const defaults = {
 
 export const palettes: Record<string, PalettePair> = {
   // Used by any page that doesn't set `style` in its frontmatter
-  default: {
+  'default': {
     light: {
       ...defaults,
       background: '#ffffff',
@@ -57,7 +57,7 @@ export const palettes: Record<string, PalettePair> = {
     },
   },
 
-  index: {
+  'index': {
     light: {
       ...defaults,
       background: '#ffffff',
@@ -78,26 +78,121 @@ export const palettes: Record<string, PalettePair> = {
     },
   },
 
-  me: {
+  // Paper and ink. Light is a sketchbook page, dark is the same page under a
+  // desk lamp, and the amber of the old palette survives as the ink colour.
+  'me': {
     light: {
       ...defaults,
-      background: '#e7a539',
-      text: '#212429',
-      link: '#ffffff',
-      primary: '#212429',
-      secondary: '#997b4a',
+      background: '#f3ebdb',
+      text: '#2b2219',
+      link: '#9a4a12',
+      primary: '#1c150f',
+      secondary: '#d6c6a6',
       borderRadius: '0',
-      scene: '#212429',
+      scene: '#b49a70',
     },
     dark: {
       ...defaults,
-      background: '#2a1d08',
-      text: '#f0d9ac',
-      link: '#e7a539',
-      primary: '#f0d9ac',
-      secondary: '#6b5326',
+      background: '#16110c',
+      text: '#eadcc2',
+      link: '#f0a64a',
+      primary: '#f7ecd6',
+      secondary: '#3e3123',
       borderRadius: '0',
-      scene: '#f0d9ac',
+      scene: '#6e5638',
+    },
+  },
+
+  // Project pages wear their project's own colours. Values come from each
+  // project's site tokens; see src/lib/accents.ts for where each was lifted.
+  'rox': {
+    light: {
+      ...defaults,
+      background: '#ededed',
+      text: '#3f3f3f',
+      link: '#7d5800',
+      primary: '#1a1a1a',
+      secondary: '#b3b3b3',
+      borderRadius: '0',
+      scene: '#b07d00',
+    },
+    dark: {
+      ...defaults,
+      background: '#121212',
+      text: '#c0c0c0',
+      link: '#ffb300',
+      primary: '#e0e0e0',
+      secondary: '#333333',
+      borderRadius: '0',
+      scene: '#ffb300',
+    },
+  },
+
+  'hivecom': {
+    light: {
+      ...defaults,
+      background: '#eeeeee',
+      text: '#1a1a1a',
+      // hivecom.net's #69883e darkened until it passes 4.5:1 as link text
+      link: '#4e6a28',
+      primary: '#000000',
+      secondary: '#c8c8c8',
+      scene: '#69883e',
+    },
+    dark: {
+      ...defaults,
+      background: '#111111',
+      text: '#d6d6d6',
+      link: '#a7fc2f',
+      primary: '#ffffff',
+      secondary: '#282828',
+      scene: '#a7fc2f',
+    },
+  },
+
+  'catlinman': {
+    light: {
+      ...defaults,
+      background: '#f7f1e3',
+      text: '#33302a',
+      link: '#875c0c',
+      primary: '#262523',
+      secondary: '#d9cfb4',
+      scene: '#c9a24a',
+    },
+    dark: {
+      ...defaults,
+      background: '#181818',
+      text: '#d8d4c6',
+      link: '#fece7e',
+      primary: '#fffff5',
+      secondary: '#262523',
+      scene: '#fece7e',
+    },
+  },
+
+  // Light is company paperwork: form stock and stamp red. Dark is the ship's
+  // terminal, warm phosphor on a near black screen.
+  'lethal-company': {
+    light: {
+      ...defaults,
+      borderRadius: '0',
+      background: '#ece6d8',
+      text: '#241e18',
+      link: '#a11d18',
+      primary: '#1a1410',
+      secondary: '#c9bca3',
+      scene: '#a11d18',
+    },
+    dark: {
+      ...defaults,
+      borderRadius: '0',
+      background: '#0a0706',
+      text: '#e3d3bd',
+      link: '#e8503f',
+      primary: '#f6e7d0',
+      secondary: '#33211b',
+      scene: '#b10000',
     },
   },
 }

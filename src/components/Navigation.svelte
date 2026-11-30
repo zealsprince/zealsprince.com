@@ -233,18 +233,23 @@
   /* Columns. Three shallow lists side by side read as a map of the site, where
      one long stack just read as a list you have to get to the bottom of. */
   .nav-list {
+    /* How far the hit area reaches past the toggle, up and to the left. It
+       covers the bar's own padding at every breakpoint. */
+    --reach: var(--space-lg);
+
     position: absolute;
-    /* Flush against the toggle, with the visual gap made of padding. Offsetting
-       with `top` instead left a dead strip belonging to neither element, and
-       moving the cursor down through it counted as leaving the menu. */
-    top: 100%;
-    left: 0;
-    padding-top: var(--space-md);
+    /* Starts above and left of the toggle and runs under it, with the visual
+       gap made of padding. The list is the hover area: when it only began
+       below the toggle, drifting right along the bar on the way down left the
+       2rem button and closed the menu before the cursor reached a link. */
+    top: calc(-1 * var(--reach));
+    left: calc(-1 * var(--reach));
+    padding: calc(var(--reach) + 2rem + var(--space-md)) 0 var(--space-md) var(--reach);
     z-index: 25;
     /* A definite width is what makes the columns equal. Sized in max-content
        the tracks take their own content width, so the rule under each label
        came out a different length in every column. */
-    width: min(46rem, calc(100vw - var(--space-xl)));
+    width: min(46rem + var(--reach), calc(100vw - var(--space-xl) + var(--reach)));
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
     gap: var(--space-lg) var(--space-xl);

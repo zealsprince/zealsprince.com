@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { SceneProps } from '$/types/Scene'
-  import { lerp } from '$/lib/client/math'
+  import { lerp, randomBetween } from '$/lib/client/math'
   import { T, useTask, useThrelte } from '@threlte/core'
   import { onMount } from 'svelte'
 
@@ -24,10 +24,6 @@
   }
 
   let cubes: Cube[] = $state([])
-
-  function randomBetween(a: number, b: number) {
-    return Math.random() * (b - a) + a
-  }
 
   function initalizeScene() {
     const numCubes = Math.floor(randomBetween(8, 32))

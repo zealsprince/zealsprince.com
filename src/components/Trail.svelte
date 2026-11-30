@@ -2,12 +2,16 @@
   import type { Crumb } from '$types/Content'
 
   interface Props {
+    /** The section of the site the page sits in, the first step */
+    section?: string
+    /** Where the section step leads. Left out on the page it would lead to. */
+    sectionHref?: string
     crumbs?: Crumb[]
     /** The current page, the last and unlinked step. */
     current?: string
   }
 
-  const { crumbs = [], current = '' }: Props = $props()
+  const { section = '', sectionHref, crumbs = [], current = '' }: Props = $props()
 </script>
 
 <!--
@@ -18,6 +22,18 @@
 -->
 <nav class="trail" aria-label="Breadcrumb">
   <ol>
+    {#if section}
+      <li>
+        {#if sectionHref}
+          <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+          <a href={sectionHref}>{section}</a>
+        {:else}
+          <span class="section">{section}</span>
+        {/if}
+        <span class="sep" aria-hidden="true">/</span>
+      </li>
+    {/if}
+
     {#each crumbs as crumb (crumb.slug)}
       <li>
         <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
@@ -42,7 +58,6 @@
   ol {
     display: flex;
     align-items: center;
-    justify-content: center;
     flex-wrap: nowrap;
     gap: var(--space-2xs);
     list-style: none;
@@ -65,6 +80,11 @@
 
   .sep {
     color: var(--color-secondary);
+  }
+
+  .section {
+    color: var(--color-text);
+    opacity: 0.7;
   }
 
   .current {

@@ -1,3 +1,5 @@
+@use "./vars.scss" as vars;
+
 // Colours, --border-radius and the --gallery-* pair are not set here. They come
 // from src/lib/palettes.ts, emitted per page as a light/dark pair.
 :root {
@@ -19,7 +21,23 @@
   --space-2xl: 6rem;
   --space-3xl: 9rem;
 
+  // The one typeface. A kit only brings its own when the page is dressed as
+  // something else entirely, the way Lethal Company is a terminal.
   --font-family: "Commissioner Variable", sans-serif;
+  // The chrome bar, hero title, hero links and footer stay on this whatever a
+  // kit does to the page's own type.
+  --font-shell: "Commissioner Variable", sans-serif;
+  // Code and literal terminal output only. System faces, nothing downloaded.
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  // Height of the fixed bar, for anything that has to clear it
+  --chrome-height: 4.5rem;
+
+  --gutter: var(--space-md);
+
+  @media (min-width: 600px) {
+    --gutter: var(--space-lg);
+  }
 
   --font-size-xl: 8rem;
   --font-size-lg: 4rem;
@@ -34,7 +52,7 @@
 
   // Proficiency ramp, strongest to weakest. Mixed from the page palette rather
   // than fixed, so it follows the theme and every page style. Change the ramp
-  // here and both the languages and technologies readouts follow.
+  // here and both the languages and skills readouts follow.
   --level-5: var(--color-primary);
   --level-4: color-mix(in srgb, var(--color-primary) 82%, var(--color-secondary));
   --level-3: color-mix(in srgb, var(--color-primary) 64%, var(--color-secondary));
@@ -88,15 +106,39 @@ a {
   }
 }
 
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+// One image per theme. The class on <html> decides, since a media query can't
+// follow the manual toggle. Important so a component's own `img` display rule
+// can't bring the other one back.
+:root:not(.dark) .dark-only,
+:root.dark .light-only {
+  display: none !important;
+}
+
 .markdown {
   // Unitless, so it scales with the element rather than pinning every size to
   // the same 1.5rem step the way a length does.
   line-height: 1.7;
 
+  // The --heading-* and --font-display hooks are for kits. A page that sets
+  // none of them gets the thin uppercase heading with its rule.
   h1, h2, h3, h4, h5, h6 {
     color: var(--color-text);
-    font-weight: var(--font-weight-light);
-    text-transform: uppercase;
+    font-family: var(--font-display, inherit);
+    font-weight: var(--heading-weight, var(--font-weight-light));
+    text-transform: var(--heading-transform, uppercase);
+    letter-spacing: var(--heading-tracking, normal);
     line-height: 1.2;
 
     display: flex;
@@ -104,6 +146,7 @@ a {
 
     &::after {
       content: '';
+      display: var(--heading-rule, block);
       flex: 1;
       height: 1px;
       background-color: var(--color-secondary);
@@ -133,10 +176,25 @@ a {
 
   // The opening paragraph carries the page. Giving it its own size is the
   // cheapest way to make a page read as composed rather than as a text dump.
-  > p:first-of-type {
+  .content-blocks > p:first-of-type {
     font-size: 1.15rem;
     line-height: 1.6;
     color: var(--color-primary);
+  }
+
+  // Justified body copy, hyphenated so the word spacing stays even. Phones
+  // keep a ragged right edge: a thirty character line justified is more
+  // river than text.
+  p {
+    text-align: justify;
+    hyphens: auto;
+  }
+
+  @media (max-width: vars.$breakpoint-md) {
+    p {
+      text-align: start;
+      hyphens: manual;
+    }
   }
 
   li {
@@ -194,4 +252,54 @@ a {
     border-top: 1px solid var(--color-secondary);
     margin-block: var(--space-xl);
   }
+}
+
+// ── Content columns ──
+// Three widths a block can sit in. Prose and anything unmarked takes the
+// reading measure, `data-width="wide"` takes the page container, and
+// `data-width="full"` runs edge to edge. The measure track is a fixed size so
+// the side tracks give way first on a narrow screen.
+.content-blocks {
+  --wide-side: calc((var(--page-max) - var(--measure)) / 2 - var(--gutter));
+
+  display: grid;
+  grid-template-columns:
+    [full-start] minmax(var(--gutter), 1fr)
+    [wide-start] minmax(0, var(--wide-side))
+    [text-start] min(var(--measure), 100% - 2 * var(--gutter)) [text-end]
+    minmax(0, var(--wide-side)) [wide-end]
+    minmax(var(--gutter), 1fr) [full-end];
+
+  > * {
+    grid-column: text;
+    // A grid item defaults to min-width auto, which lets a wide table or
+    // code block push the whole page sideways
+    min-width: 0;
+  }
+
+  > [data-width='wide'] {
+    grid-column: wide;
+  }
+
+  > [data-width='full'] {
+    grid-column: full;
+  }
+}
+
+// ── Reveal on scroll ──
+// app.html stamps `reveal` on <html> before first paint when the visitor
+// allows motion. Blocks then start hidden and the reveal action fades each one
+// up as it scrolls into view. Without the class nothing here applies and the
+// page simply shows.
+.reveal .revealable {
+  opacity: 0;
+  translate: 0 24px;
+  transition:
+    opacity 0.6s ease-out,
+    translate 0.6s ease-out;
+}
+
+.reveal .revealable.revealed {
+  opacity: 1;
+  translate: 0 0;
 }

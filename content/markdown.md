@@ -202,15 +202,18 @@ Here's a simple spinner component:
 
 ::spinner{"size": 40}::
 
-## Component with Children
+## Component with Props
 
-You can also pass content to components:
+Props are a YAML flow mapping, so keys go unquoted and a prop can hold a list of mappings:
 
-::custom{
-  "title": "Hello World",
-  "color": "blue"
-}
-This is the children content that will be passed to the component.
+::stats{items: [{value: '3', label: 'Blocks'}, {value: '2', label: 'Themes'}, {value: '1', label: 'Markdown file'}]}::
+
+## Component with a Body
+
+A directive can carry a body, which runs to the next line holding only `::`. The body is Markdown and reaches the component rendered:
+
+::feature{title: 'A feature panel', kicker: 'Component with a body', lede: 'Media on one side, text on the other.', accent: 'rox', image: '/img/rox/rox.svg', mask: true, ratio: '1 / 1'}
+This paragraph is the directive's body. It supports **bold**, *italics* and [links](/) like any other Markdown.
 ::
 
 ## Multiple Components
