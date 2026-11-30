@@ -1,0 +1,62 @@
+// Scoped to the Catlinman page. A kit stylesheet stays loaded after you
+// navigate away, so an unscoped rule here would leak onto the next page.
+//
+// catlinman.com's language: gold on near black, titles tracked wide. The
+// light theme is a light table rather than an inversion: warm paper and ink
+// around it, and the film itself stays dark.
+main[data-kit='catlinman'] {
+  --heading-weight: 300;
+  --heading-transform: uppercase;
+  --heading-tracking: 0.28em;
+  --heading-rule: none;
+  --measure: 64ch;
+  --border-radius: 2px;
+
+  // Film and panels: what a frame, a window or a sleeve is printed on
+  --cat-film: #0d0d0d;
+  --cat-film-text: #fffff5;
+  --cat-film-dim: #a39d8e;
+  --cat-gold: #fece7e;
+  --cat-line: color-mix(in srgb, var(--color-link) 28%, transparent);
+
+  --content-surface: color-mix(in srgb, var(--color-background) 92%, transparent);
+  --content-edge: 1px solid var(--cat-line);
+
+  .markdown {
+    h2 {
+      margin-top: var(--space-2xl);
+      font-size: clamp(1.35rem, 3vw, 1.9rem);
+      color: var(--color-primary);
+    }
+
+    p {
+      text-align: start;
+      hyphens: manual;
+    }
+
+    a {
+      text-decoration: underline;
+      text-decoration-color: var(--cat-line);
+      text-underline-offset: 0.2em;
+    }
+
+    a:hover {
+      text-decoration-color: currentColor;
+    }
+
+    .content-blocks > p:first-of-type {
+      font-weight: 300;
+      font-size: 1.25rem;
+    }
+  }
+
+  // Only my own parts. The links row under the hero belongs to the shell.
+  .content-blocks :focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 3px;
+  }
+}
+
+:root.dark main[data-kit='catlinman'] {
+  --content-surface: color-mix(in srgb, var(--color-background) 86%, transparent);
+}

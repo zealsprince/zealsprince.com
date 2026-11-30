@@ -1,0 +1,58 @@
+// Transcribed from catlinman.com (content/projects.md and content/gallery.md).
+// Names keep the spelling they have there.
+
+const IMG = '/img/catlinman'
+
+export interface Clip {
+  title: string
+  artist: string
+  year: number
+  image: string
+  /** YouTube id of the upload the still comes from */
+  video: string
+  note?: string
+}
+
+// Oldest first, so the reel plays as a run from 2015 to 2020
+export const REEL: Clip[] = [
+  { artist: 'meganeko', title: 'boy irl girl url', year: 2015, image: `${IMG}/meganeko.webp`, video: '_97Nw6Tqf24', note: 'Album visuals, done in After Effects CS6' },
+  { artist: 'Bossfight', title: 'Elevatia', year: 2016, image: `${IMG}/reel/efJCOooHM2Q.webp`, video: 'efJCOooHM2Q', note: 'The first Bossfight visuals, right after their intro animation' },
+  { artist: 'Sound Remedy', title: 'Leaving You', year: 2017, image: `${IMG}/reel/GSj7ucTImHk.webp`, video: 'GSj7ucTImHk' },
+  { artist: 'Ephixa & Bossfight', title: 'Subside', year: 2017, image: `${IMG}/reel/m_jC6XxVm6s.webp`, video: 'm_jC6XxVm6s', note: 'Came out on Monstercat' },
+  { artist: 'Bossfight', title: 'Nock Em', year: 2017, image: `${IMG}/reel/sYCvmJ_DnnA.webp`, video: 'sYCvmJ_DnnA', note: 'Over 11 million views' },
+  { artist: 'Chantaro', title: 'Universe Radio', year: 2017, image: `${IMG}/chantaro.webp`, video: 'sfeLtBcedlk', note: 'A whole visualization suite for a radio show. Rendering it took almost a week' },
+  { artist: 'zYnthetic', title: 'Killing Floor 2, Krampus Christmas Soundtrack', year: 2017, image: `${IMG}/reel/l1v6UEhyvuU.webp`, video: 'l1v6UEhyvuU', note: '1.3 million views, still my most viewed upload' },
+  { artist: 'Bossfight', title: 'Work, teaser', year: 2018, image: `${IMG}/visuals.webp`, video: 'HAc7jcB_oIc' },
+  { artist: 'Falcon Funk & Bossfight', title: 'Comeback', year: 2018, image: `${IMG}/reel/vvHtEzODBdM.webp`, video: 'vvHtEzODBdM', note: 'Monstercat\'s release runs this cover animation behind it' },
+  { artist: 'Jan Dolanský', title: 'Endless Inside Soundtrack', year: 2018, image: `${IMG}/reel/aQbK5hmGPC8.webp`, video: 'aQbK5hmGPC8', note: 'Animated and rendered in Unity in two days' },
+  { artist: 'Dex Arson & Incandescent', title: 'Of Light And Fire', year: 2018, image: `${IMG}/reel/oUr_DTDqy4g.webp`, video: 'oUr_DTDqy4g' },
+  { artist: 'nanobii', title: 'Digital Heart', year: 2018, image: `${IMG}/reel/VzPO3KhYXQU.webp`, video: 'VzPO3KhYXQU' },
+  { artist: 'meganeko', title: 'Velocity, from Nascens', year: 2018, image: `${IMG}/reel/u7pWEgNXJVE.webp`, video: 'u7pWEgNXJVE' },
+  { artist: 'meganeko', title: 'Feral, from Eclipse', year: 2020, image: `${IMG}/reel/VBqk62Yskzo.webp`, video: 'VBqk62Yskzo' },
+  { artist: 'meganeko', title: 'The Cyber Grind', year: 2020, image: `${IMG}/reel/e9EqU9y69vU.webp`, video: 'e9EqU9y69vU', note: 'Made with the visualization suite I built him. Past 22 million views' },
+]
+
+export interface Piece {
+  name: string
+  year: string
+  file: string
+  width: number
+  height: number
+}
+
+function piece(name: string, year: string, file: string, width: number, height: number): Piece {
+  return { name, year, file: `${IMG}/wall/${file}.webp`, width, height }
+}
+
+// One of each kind of thing from the gallery, picked to look unlike each
+// other. The thumbnails are 480 wide, height follows the original.
+export const WALL: Piece[] = [
+  piece('Chantaro, Apex Nine', '2018', 'chantaro_apex_nine', 480, 480),
+  piece('Feralfire', '2014', 'artwork_feralfire', 480, 480),
+  piece('Bossfight, Elevatia (Meganeko Remix)', '2017', 'bossfight_elevatia_meganeko_remix', 480, 480),
+  piece('Interior Architecture Study', '2014', 'interior_room', 480, 631),
+  piece('Jan Dolansky, Gazing Beyond', '2015', 'jan_dolansky_gazing_beyond', 480, 480),
+  piece('World Incision', '2016', 'world_incision', 480, 480),
+  piece('Technicolour Jungle EP', '2016', 'technicolour_jungle_ep_cover', 480, 480),
+  piece('Jan Dolanský, Fight or Flight', '2015', 'jandolansky_fof', 480, 480),
+]
