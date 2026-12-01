@@ -24,6 +24,8 @@ links:
 
 Catlinman was my handle from 2013 to 2020, most of a decade. Everything since has been zealsprince. A good deal of the work people know me for still sits under the old name, though, and pretending otherwise would leave a hole where the interesting part is.
 
+::cta{actions: [{label: 'Visit catlinman.com', href: 'https://catlinman.com'}]}::
+
 ## Music visuals
 
 From 2016 to 2020 I made visuals for Bossfight, Monstercat, meganeko, nanobii, Sound Remedy, Dex Arson, Chantaro and Jan Dolanský, mostly visualizers, teasers and intro animations. It started a year earlier, with the album visuals for meganeko's boy irl girl url. Subside with Ephixa came out on Monstercat, and Monstercat's release of Bossfight's Comeback runs my cover animation behind it.
