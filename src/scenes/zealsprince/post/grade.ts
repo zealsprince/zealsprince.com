@@ -13,6 +13,7 @@ export const gradeShader = {
     tDiffuse: { value: null },
     uTime: { value: 0 },
     uAspect: { value: 1 },
+    uFrame: { value: new Vector2(1, 0.5) },
     uGrain: { value: 0 },
     uMid: { value: 1 },
     uContrast: { value: 1 },

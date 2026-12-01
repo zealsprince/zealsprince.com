@@ -15,24 +15,39 @@ import { seeded } from './random'
 // Everything procedural, built once. The order matters: each random stream
 // is drawn from in the same order every load, so the specimen comes out the
 // same, and the garden draws its bevels from the stream the crystals left off.
-export function buildParts() {
+//
+// It is a few hundred milliseconds of work on a phone, so it hands the
+// thread back between the heavy steps instead of holding the page for all of
+// it. `breathe` is how: it resolves once the browser has had a turn.
+export async function buildParts(breathe: () => Promise<void>) {
   const rand = seeded(SEED)
   const island = buildIsland()
+
+  await breathe()
+
   const facet = createFacet(seeded(SEED + 5))
   const { crystals, fractureGeometry } = buildCrystals(island, facet, rand)
+
+  await breathe()
+
   const flora = buildFlora(island)
 
   // Adds its stems and leaves to the flora
   buildVines(island, flora)
 
+  await breathe()
+
   const grass = buildGrass(island, flora, crystals)
+
+  await breathe()
+
   const garden = buildGarden(facet)
   const glints = buildGlints(crystals[0].geometry)
 
   return { island, crystals, fractureGeometry, flora, grass, garden, glints }
 }
 
-export type Parts = ReturnType<typeof buildParts>
+export type Parts = Awaited<ReturnType<typeof buildParts>>
 
 export function instanced(geometry: BufferGeometry, material: Material, matrices: Matrix4[]) {
   const mesh = new InstancedMesh(geometry, material, matrices.length)

@@ -5,6 +5,7 @@
   import { buildCrumbs, slugFromPath } from '$/lib/navigation'
   import { getPalette } from '$/lib/palettes'
   import { HOME_SLUG, pagePath } from '$/lib/site'
+  import { RIDING_SCENES } from '$/scenes'
   import { SceneName } from '$/types/Scene'
   import { page } from '$app/state'
   import { onMount } from 'svelte'
@@ -112,7 +113,7 @@
   <!-- Default Content Display -->
   <main class={styleClass} data-kit={kitName}>
     {#if !sceneless}
-      <div class="scene">
+      <div class="scene" class:rides={RIDING_SCENES.has(scene)}>
         <Threalte {scene} sceneColor={palette.scene} />
       </div>
     {/if}
@@ -199,6 +200,24 @@
     left: 0;
     width: 100vw;
     height: 100vh;
+  }
+
+  /* Two screens tall and stuck one screen above the top, so it scrolls with
+     the hero for exactly one screen and then stays put with its lower half
+     filling the view. The negative margin takes it back out of the flow. */
+  .scene.rides {
+    position: sticky;
+    top: -100lvh;
+    flex: none;
+    height: 200lvh;
+    margin-bottom: -200lvh;
+  }
+
+  /* On a page shorter than the canvas it would hang out of the bottom and
+     add to the scroll. Clip, not hidden: hidden would make this the box the
+     canvas sticks to. */
+  main:has(> .scene.rides) {
+    overflow-y: clip;
   }
 
   /* Fixed control bar. Menu and theme toggle group on the left, the trail rides

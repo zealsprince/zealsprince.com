@@ -4,27 +4,32 @@
   import type { Refs } from './zealsprince/frame'
   import type { Textures } from './zealsprince/materials'
   import type { Post } from './zealsprince/post/composer'
+  import type { Parts } from './zealsprince/specimen'
   import { accent } from '$/kits/me/accent.svelte'
   import { prefersReducedMotion } from '$/lib/client/motion'
+  import { nextTask } from '$/lib/client/task'
   import { theme } from '$/lib/client/theme.svelte'
   import { getPalette } from '$/lib/palettes'
   import { T, useTask, useThrelte } from '@threlte/core'
   import { onDestroy, onMount, untrack } from 'svelte'
   import { createBackdrop } from './zealsprince/backdrop'
+  import { precompile } from './zealsprince/compile'
   import { byTheme, lights, preview, stage } from './zealsprince/controls.svelte'
   import { DITHER_PIXEL, TRANSMISSION_SCALE } from './zealsprince/dials'
   import { createFrame } from './zealsprince/frame'
   import { createMaterials, dressMaterials } from './zealsprince/materials'
   import { createComposer } from './zealsprince/post/composer'
-  import { buildParts, createMeshes } from './zealsprince/specimen'
+  import { createMeshes } from './zealsprince/specimen'
   import { buildEnvironment, disposeTextures, loadTextures } from './zealsprince/textures'
   import { applyMaterials, applyTheme, createLook, tunePost } from './zealsprince/theme'
 
   interface Props {
     props: SceneProps
+    /** The procedural geometry, built by the loader before this mounts */
+    parts: Parts
   }
 
-  const { props }: Props = $props()
+  const { props, parts: built }: Props = $props()
 
   // In the editor the plain scene draws through Threlte's own render, so
   // Studio's camera and modes work on it. The finished render chain runs in
@@ -34,7 +39,7 @@
 
   const { scene, renderer, dpr, size, invalidate, autoRender, renderStage } = useThrelte()
 
-  const parts = buildParts()
+  const parts = untrack(() => built)
   const materials = createMaterials(parts.island)
   const meshes = createMeshes(parts, materials)
   const backdrop = createBackdrop()
@@ -146,11 +151,17 @@
   })
 
   async function prepare(textures: Promise<Textures>) {
+    // Three heavy steps, with the thread handed back between them
     environment = buildEnvironment(renderer, scene)
+
+    await nextTask()
+
     dressMaterials(materials, await textures, renderer)
 
+    await nextTask()
+
     if (refs.camera)
-      await renderer.compileAsync(scene, refs.camera)
+      await precompile(renderer, scene, refs.camera, nextTask)
   }
 
   onMount(() => {
@@ -174,8 +185,7 @@
     }
 
     // Two frames, so the backdrop has been shown before the heavy work
-    // starts. compileAsync uses KHR_parallel_shader_compile where the
-    // browser has it, and falls back to a plain compile where it does not.
+    // starts
     let wait = requestAnimationFrame(() => {
       wait = requestAnimationFrame(async () => {
         if (!alive || !refs.camera)
@@ -216,7 +226,8 @@
   })
 </script>
 
-<T.PerspectiveCamera name="Camera" bind:ref={refs.camera} makeDefault position={[0, 0, stage.cameraZ]} fov={stage.fov} near={0.1} far={60} />
+<!-- Manual: the frame loop sets the aspect and the view, since the canvas can be taller than the screen the lens is for -->
+<T.PerspectiveCamera name="Camera" bind:ref={refs.camera} makeDefault manual position={[0, 0, stage.cameraZ]} fov={stage.fov} near={0.1} far={60} />
 
 <T.DirectionalLight name="Key light" position={[lights.key.x, lights.key.y, lights.key.z]} intensity={lights.keyIntensity} />
 <T.DirectionalLight name="Rim light" position={[lights.rim.x, lights.rim.y, lights.rim.z]} color={highlight} intensity={lights.rimIntensity} />

@@ -92,6 +92,7 @@ export function createFrame(context: Context) {
   let backdropClock = 0
   const settledAt = { left: 0, top: 0, width: 0, height: 0, canvasWidth: 0, canvasHeight: 0 }
   const drawingBuffer = new Vector2()
+  const framed = { width: 0, height: 0, screens: 0 }
 
   function fadeVeil(delta: number) {
     if (veilFade <= 0)
@@ -150,6 +151,33 @@ export function createFrame(context: Context) {
       return
 
     const { width, height } = size()
+
+    // The canvas is one screen tall, or several when it rides the scroll
+    // with the hero in its top one. Everything screen-shaped below is
+    // measured against that one screen. A phone's toolbar moves innerHeight
+    // about, which the rounding takes up.
+    const screens = Math.max(1, Math.round(height / Math.max(1, window.innerHeight)))
+    const screen = height / screens
+    const aspect = width / screen
+
+    if (width !== framed.width || height !== framed.height || screens !== framed.screens) {
+      framed.width = width
+      framed.height = height
+      framed.screens = screens
+
+      // The lens sees the hero's screen as it always did, and the view is
+      // widened downward to take in the rest of the canvas
+      if (screens > 1)
+        camera.setViewOffset(width, screen, 0, 0, width, height)
+      else
+        camera.clearViewOffset()
+
+      camera.aspect = aspect
+      camera.updateProjectionMatrix()
+
+      backdropMaterial.uniforms.uFrame.value.set(screens, 1 - 0.5 / screens)
+    }
+
     const post = getPost()
     const gradePass = post?.grade
     const printPass = post?.print
@@ -164,7 +192,7 @@ export function createFrame(context: Context) {
       backdropClock += delta * backdropDials.speed * lerp(1, backdropDials.scrollSlow, progress)
 
     backdropMaterial.uniforms.uTime.value = backdropClock
-    backdropMaterial.uniforms.uAspect.value = width / height
+    backdropMaterial.uniforms.uAspect.value = aspect
     backdropMaterial.uniforms.uAmount.value = lerp(byTheme(look.mode, backdropDials.amountLight, backdropDials.amountDark), byTheme(look.mode, backdropDials.scrollAmountLight, backdropDials.scrollAmountDark), progress)
     backdropMaterial.uniforms.uSpread.value = lerp(1, backdropDials.scrollSpread, progress)
     backdropMaterial.uniforms.uGlass.value = lerp(1, glassDials.scrollKeep, progress)
@@ -199,7 +227,8 @@ export function createFrame(context: Context) {
 
       if (gradePass) {
         gradePass.uniforms.uTime.value = time * glassDials.speed
-        gradePass.uniforms.uAspect.value = width / height
+        gradePass.uniforms.uAspect.value = aspect
+        gradePass.uniforms.uFrame.value.copy(backdropMaterial.uniforms.uFrame.value)
       }
 
       invalidate()
@@ -211,15 +240,20 @@ export function createFrame(context: Context) {
 
     // World units per CSS pixel on the z = 0 plane, which is where the rig
     // sits, so the stage box maps across exactly
-    const perPixel = (2 * stage.cameraZ * Math.tan((stage.fov * Math.PI) / 360)) / height
+    const perPixel = (2 * stage.cameraZ * Math.tan((stage.fov * Math.PI) / 360)) / screen
 
-    // Centre and fit to where the stage is right now. Read live: it already
-    // includes the scroll, and an offset cached at mount goes wrong when the
-    // page arrives under the old one fading out.
+    // Centre and fit to where the stage is on the canvas right now. Both
+    // boxes are read live: an offset cached at mount goes wrong when the page
+    // arrives under the old one fading out. While the canvas rides the scroll
+    // with the hero the two move together, so the specimen stays where it is
+    // on the canvas and the page's own scrolling carries it.
+    const canvas = renderer.domElement.getBoundingClientRect()
     const rect = frame.element?.getBoundingClientRect()
-    const box = rect && rect.height ? rect : { left: 0, top: 0, width, height }
+    const box = rect && rect.height
+      ? { left: rect.left - canvas.left, top: rect.top - canvas.top, width: rect.width, height: rect.height }
+      : { left: 0, top: 0, width, height: screen }
     const centreX = (box.left + box.width / 2 - width / 2) * perPixel
-    const centreY = -(box.top + box.height / 2 - height / 2) * perPixel
+    const centreY = -(box.top + box.height / 2 - screen / 2) * perPixel
     const fit = Math.min(
       (stage.fillHeight * box.height * perPixel) / stage.compositionHeight,
       (stage.fillWidth * box.width * perPixel) / stage.compositionWidth,
@@ -229,7 +263,7 @@ export function createFrame(context: Context) {
     rig.scale.setScalar(fit)
 
     if (!reduced)
-      parallax.update(getProps(), width, height, delta)
+      parallax.update(getProps(), width, screen, delta)
 
     camera.position.set(parallax.x * 0.8, -parallax.y * 0.5, stage.cameraZ)
     camera.lookAt(parallax.x * 0.3, -parallax.y * 0.2, 0)
@@ -309,7 +343,8 @@ export function createFrame(context: Context) {
 
     if (gradePass) {
       gradePass.uniforms.uTime.value = time * glassDials.speed
-      gradePass.uniforms.uAspect.value = width / height
+      gradePass.uniforms.uAspect.value = aspect
+      gradePass.uniforms.uFrame.value.copy(backdropMaterial.uniforms.uFrame.value)
     }
 
     // The lamp lives outside the rig so the light count never changes when

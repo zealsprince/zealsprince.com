@@ -1,5 +1,5 @@
 import type { Theme } from '$/lib/palettes'
-import { Color, Mesh, PlaneGeometry, ShaderMaterial } from 'three'
+import { Color, Mesh, PlaneGeometry, ShaderMaterial, Vector2 } from 'three'
 import { byTheme, glass } from './controls.svelte'
 import { GLOW_COUNT } from './dials'
 import backdropFrag from './shaders/backdrop.frag.glsl'
@@ -14,6 +14,7 @@ export function createBackdrop() {
     uniforms: {
       uTime: { value: 0 },
       uAspect: { value: 1 },
+      uFrame: { value: new Vector2(1, 0.5) },
       uAmount: { value: 0 },
       uSpread: { value: 1 },
       uBase: { value: new Color() },

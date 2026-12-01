@@ -1,5 +1,6 @@
 uniform float uTime;
 uniform float uAspect;
+uniform vec2 uFrame;
 uniform float uAmount;
 uniform float uSpread;
 uniform vec3 uBase;
@@ -48,7 +49,9 @@ vec3 wash(vec2 at) {
 }
 
 void main() {
-  vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0);
+  // In screen heights from the middle of the hero's screen. The canvas can
+  // be several screens tall, with the hero in the top one.
+  vec2 p = vec2((vUv.x - 0.5) * uAspect, (vUv.y - uFrame.y) * uFrame.x);
 
   // The lenses are a height field, soft blobs and one ribbon drifting
   // about. They are part of the backdrop, so they bend the washes and

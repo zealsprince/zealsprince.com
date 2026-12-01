@@ -1,6 +1,7 @@
 uniform sampler2D tDiffuse;
 uniform float uTime;
 uniform float uAspect;
+uniform vec2 uFrame;
 uniform float uGrain;
 uniform float uMid;
 uniform float uContrast;
@@ -55,7 +56,7 @@ vec3 flare(vec2 p, vec2 source) {
 }
 
 void main() {
-  vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0);
+  vec2 p = vec2((vUv.x - 0.5) * uAspect, (vUv.y - uFrame.y) * uFrame.x);
   vec3 colour = texture2D(tDiffuse, vUv).rgb;
 
   // The flare is in the camera's lens, over everything. On the cream page
