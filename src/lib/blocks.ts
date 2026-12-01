@@ -24,6 +24,7 @@ export type BodyMode = 'markdown' | 'none'
  * dropped with a warning at build time rather than rendering as an error box.
  */
 export const BLOCK_COMPONENTS: Record<string, { body: BodyMode }> = {
+  cta: { body: 'none' },
   feature: { body: 'markdown' },
   stats: { body: 'none' },
   languages: { body: 'none' },

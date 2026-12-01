@@ -38,6 +38,8 @@ links:
 
 Hivecom started in 2013 as a TeamSpeak server hosted at home on a Raspberry Pi. Jokler, Trif and I wanted somewhere to talk while we played, and that was the cheapest way to get one. Thirteen years on it's a few hundred friends from all around the world with its own infrastructure, website, forum and events calendar, and it is comfortably the longest-running thing I've been part of.
 
+::cta{actions: [{label: 'Visit hivecom.net', href: 'https://hivecom.net'}, {label: 'Source on GitHub', href: 'https://github.com/hivecom/hivecom.net'}], note: 'Free to join.'}::
+
 It isn't a company and it doesn't sell anything. Joining is free, the servers are paid for through Patreon and Ko-fi with the expenses published, and none of it is tied to a studio or publisher. It's a group of people who like playing games and building things together and have kept doing that across time zones for over a decade.
 
 ## How we talk

@@ -21,6 +21,8 @@ links:
 
 rox is a desktop music player for people with large, carefully tagged local libraries. The UI is panels you compose yourself, duplicate with independent configs, and pop out into real OS windows. Themes are token sets you can share as a single file. Tagging is deep enough to trust with a real collection, and it stays fast at tens of thousands of tracks.
 
+::cta{actions: [{label: 'Download rox', href: 'https://rox.music/download/', icon: download}, {label: 'Source on GitHub', href: 'https://github.com/zealsprince/rox'}], note: 'Linux, macOS and Windows.'}::
+
 Built in Rust on [gpui](https://www.gpui.rs/), the same UI framework behind Zed. Linux, macOS and Windows are all first-class. If it doesn't start in under a second, it isn't rox.
 
 ::rox-race{players: [{name: 'rox', up: 0.3, loaded: 2.3, memory: 180, cpu: 0.5, self: true}, {name: 'Elisa', up: 0.7, memory: 206, cpu: 74}, {name: 'fooyin', up: 0.3, loaded: 18, memory: 364, cpu: 0}, {name: 'Quod Libet', loaded: 19, memory: 384, cpu: 0.2}, {name: 'Strawberry', up: 0.3, loaded: 32, memory: 434, cpu: 0.8}, {name: 'Museeks', loaded: 3, memory: 436, cpu: 0}, {name: 'Tauon', up: 8.7, loaded: 12, memory: 2800, cpu: 0}], rig: 'Ryzen 9 5950X, Linux on Wayland, 50k tracks on an external SSD'}

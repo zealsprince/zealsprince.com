@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { ContentBlock } from '$/lib/blocks'
   import type { Component } from 'svelte'
+  import Cta from './Embeds/Cta.svelte'
   import Feature from './Embeds/Feature.svelte'
   import Languages from './Embeds/Languages.svelte'
   import Skills from './Embeds/Skills.svelte'
@@ -19,6 +20,7 @@
   // loader checks a directive against. A name here without one there never
   // reaches this component.
   const registry: Record<string, Component<any>> = {
+    cta: Cta,
     feature: Feature,
     stats: Stats,
     languages: Languages,

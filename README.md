@@ -129,10 +129,11 @@ The components any page may use are listed in `src/lib/blocks.ts` and mapped to 
 
 - `feature`: a panel with media on one side and text on the other, carrying a project's accent colour
 - `stats`: a row of numbers with labels
+- `cta`: a button and any quieter links beside it, for the one thing a page wants you to do next
 - `spinner`: the loading spinner
 - `languages` and `skills`: the proficiency readouts, whose data lives in `src/lib/data/`
 
-Accent colours per project live in `src/lib/accents.ts` as light/dark pairs. A `feature` or `stats` takes `accent: 'rox'` to use one, or a colour directly.
+Accent colours per project live in `src/lib/accents.ts` as light/dark pairs. A `feature`, `stats` or `cta` takes `accent: 'rox'` to use one, or a colour directly.
 
 ### Kits
 
