@@ -40,6 +40,8 @@
 </div>
 
 <style lang="scss">
+  @use "@/vars.scss" as vars;
+
   // As large as the stage allows, the logo is the whole point of it
   .stage-catlinman {
     position: relative;
@@ -48,6 +50,19 @@
     width: min(100%, calc(100vw - 2 * var(--gutter)), var(--stage-height));
     max-height: var(--stage-height);
     aspect-ratio: 1;
+
+    // A phone is narrower than the stage is tall, so the logo is let past
+    // both edges of the screen to fill more of it
+    @media (max-width: vars.$breakpoint-md) {
+      --wide: min(128vw, var(--stage-height));
+
+      width: var(--wide);
+      max-width: none;
+
+      // Wider than its cell, which would start it at the left edge. The
+      // negative margins put the overhang on both sides.
+      margin-inline: calc((100% - var(--wide)) / 2);
+    }
   }
 
   .mark {
