@@ -81,7 +81,5 @@ These are the people I built it with.
 {name: 'Ian Naughton', text: 'ETL, exports and the Azure cost pipeline.'},
 {name: 'Jokum Hermenau', text: 'The Cloud Custodian fork, the Jira integration and a lot of SQL.'},
 {name: 'Jason Yaeger', text: 'CEO, and the FinOps knowledge the savings queries came from.'},
-{name: 'Nick Lumsden', text: "Ran the company's operations."}
+{name: 'Nick Lumsden', text: 'CTO.'}
 ]}::
-
-My last commit there is from May 2023: a refactor, and a note for whoever opens the code next.
