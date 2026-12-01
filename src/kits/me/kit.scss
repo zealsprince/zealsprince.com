@@ -13,11 +13,48 @@ main[data-kit='me'] {
   --heading-rule: none;
   --measure: 62ch;
 
-  // Thin enough that the scene's colour comes through behind the article,
-  // and blurred hard so its printed pixels turn into a soft wash
-  --content-surface: var(--me-grain), color-mix(in srgb, var(--color-background) 78%, transparent);
-  --content-filter: blur(22px);
+  // The article's surface is drawn by the layer below, so it can be cut
+  // without cutting the text on it
+  --content-surface: none;
+  --content-filter: none;
   --content-edge: none;
+
+  // Thin enough that the scene's colour comes through behind the article,
+  // and blurred hard so its printed pixels turn into a soft wash. Its top
+  // edge dissolves in the scene's own dither, and a few thin patches down
+  // the page let the print through again. Both masks come from
+  // scripts/dither.mjs.
+  .content::before {
+    --edge: 168px;
+
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--me-grain), color-mix(in srgb, var(--color-background) 78%, transparent);
+    backdrop-filter: blur(22px);
+
+    // Top to bottom: the dissolving edge, the solid rest, then the patches,
+    // which are taken out of the rest
+    mask-image:
+      url('/img/me/dither-edge.png'),
+      linear-gradient(#000, #000),
+      url('/img/me/dither-holes.png'),
+      url('/img/me/dither-holes.png'),
+      url('/img/me/dither-holes.png'),
+      url('/img/me/dither-holes.png');
+    mask-repeat: repeat-x, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+    mask-size: 24px var(--edge), 100% calc(100% - var(--edge)), auto, auto, auto, auto;
+    mask-position:
+      0 0,
+      0 var(--edge),
+      left -150px top 14%,
+      right -120px top 36%,
+      left -210px top 61%,
+      right -180px top 84%;
+    mask-composite: add, subtract, add, add, add, add;
+  }
 
   .markdown {
     line-height: 1.75;
