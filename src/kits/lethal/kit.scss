@@ -79,6 +79,16 @@ main[data-kit='lethal'] {
     text-transform: uppercase;
   }
 
+  // The shared button, set like the terminal's own prompts. Named through
+  // .markdown so it outranks the button's own type.
+  .markdown .cta .action {
+    font-family: var(--lc-display);
+    font-size: 1.35rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
   // Terminal glass. Scanlines and a vignette laid over whatever the element
   // holds; the element needs position relative and isolation.
   .lc-crt::after {

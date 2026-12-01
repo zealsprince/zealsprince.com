@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { System } from './Board.svelte'
+  import Cta from '$/components/Embeds/Cta.svelte'
   import { reveal } from '$/lib/client/reveal'
   import Board from './Board.svelte'
 
@@ -75,7 +76,7 @@
         {/if}
 
         {#if href}
-          <a class="cta" {href}>&gt; {cta}</a>
+          <Cta actions={[{ label: cta, href }]} />
         {/if}
       </div>
     </div>
@@ -171,12 +172,8 @@
     margin-top: 0;
   }
 
-  .cta {
-    display: inline-block;
-    font-family: var(--lc-display);
-    font-size: 1.5rem;
-    text-transform: uppercase;
-    color: var(--color-link);
+  .notes :global(.cta) {
+    margin-bottom: 0;
   }
 
   @media (max-width: vars.$breakpoint-lg) {

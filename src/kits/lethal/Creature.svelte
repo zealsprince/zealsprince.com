@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Cta from '$/components/Embeds/Cta.svelte'
   import { prefersReducedMotion } from '$/lib/client/motion'
   import { reveal } from '$/lib/client/reveal'
   import { playWhenNear } from '$/lib/client/video'
@@ -26,7 +27,6 @@
     /** Numbered behaviour notes. Room for the detail the page does not have yet. */
     observations?: Observation[]
     assessment?: string
-    addendum?: string
     href?: string
     cta?: string
     /** The incident report, rendered by the loader */
@@ -44,7 +44,6 @@
     fields = [],
     observations = [],
     assessment,
-    addendum,
     href,
     cta = 'Read more',
     html,
@@ -138,15 +137,8 @@
       </div>
     {/if}
 
-    {#if addendum}
-      <aside class="addendum">
-        <span class="lc-stamp">Addendum</span>
-        <p>{addendum}</p>
-      </aside>
-    {/if}
-
     {#if href}
-      <a class="cta" {href}>&gt; {cta}</a>
+      <Cta actions={[{ label: cta, href }]} />
     {/if}
   </div>
 </section>
@@ -157,7 +149,7 @@
   .creature {
     scroll-margin-top: var(--chrome-height);
     display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
     gap: var(--space-lg);
     margin-block: 0 var(--space-2xl);
     align-items: start;
@@ -204,7 +196,8 @@
   // ── File ──
 
   .file {
-    padding: var(--space-md) var(--space-lg) var(--space-lg);
+    padding: var(--space-sm) var(--space-md) var(--space-md);
+    font-size: 0.92rem;
     border: 1px solid var(--lc-line);
     background: var(--lc-panel);
   }
@@ -220,7 +213,7 @@
 
   .head h2 {
     margin: 0.2rem 0 0.4rem;
-    font-size: 4rem;
+    font-size: 3rem;
     color: var(--color-link);
     text-shadow: var(--lc-glow);
   }
@@ -288,31 +281,11 @@
     border-left: 4px solid var(--color-link);
     background: color-mix(in srgb, var(--color-link) 8%, transparent);
     color: var(--color-primary);
-    font-size: 1.05rem;
   }
 
-  .addendum {
-    display: grid;
-    gap: var(--space-xs);
-    justify-items: start;
-    margin-top: var(--space-md);
-
-    p {
-      margin: 0;
-    }
-
-    .lc-stamp {
-      font-size: 1.15rem;
-    }
-  }
-
-  .cta {
-    display: inline-block;
-    margin-top: var(--space-md);
-    font-family: var(--lc-display);
-    font-size: 1.5rem;
-    text-transform: uppercase;
-    color: var(--color-link);
+  // The shared button, in the file's last line
+  .file :global(.cta) {
+    margin-bottom: 0;
   }
 
   :global(:root.light) .plate {
@@ -342,7 +315,7 @@
     }
 
     .head h2 {
-      font-size: 3rem;
+      font-size: 2.5rem;
     }
   }
 </style>
