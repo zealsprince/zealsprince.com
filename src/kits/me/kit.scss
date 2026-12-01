@@ -20,12 +20,18 @@ main[data-kit='me'] {
   --content-edge: none;
 
   // Thin enough that the scene's colour comes through behind the article,
-  // and blurred hard so its printed pixels turn into a soft wash. Its top
-  // edge dissolves in the scene's own dither, and a few thin patches down
-  // the page let the print through again. Both masks come from
-  // scripts/dither.mjs.
+  // and blurred hard so its printed pixels turn into a soft wash. The print
+  // eats into it in the scene's own dither: along the top edge, down both
+  // sides of a wide screen, and in a deeper bite from each side wherever one
+  // section ends and the next begins. The masks come from scripts/dither.mjs,
+  // and the stage measures where the sections part (--break-1 to 3).
   .content::before {
     --edge: 168px;
+    --notch: 144px;
+
+    // No room for the sides to be eaten on a narrow screen: the text runs
+    // close to them
+    --side: 0px;
 
     content: '';
     position: absolute;
@@ -35,25 +41,47 @@ main[data-kit='me'] {
     background: var(--me-grain), color-mix(in srgb, var(--color-background) 78%, transparent);
     backdrop-filter: blur(22px);
 
-    // Top to bottom: the dissolving edge, the solid rest, then the patches,
-    // which are taken out of the rest
+    // Top to bottom: the dissolving edge, the solid rest, then everything
+    // that is taken out of the rest
     mask-image:
       url('/img/me/dither-edge.png'),
       linear-gradient(#000, #000),
-      url('/img/me/dither-holes.png'),
-      url('/img/me/dither-holes.png'),
-      url('/img/me/dither-holes.png'),
-      url('/img/me/dither-holes.png');
-    mask-repeat: repeat-x, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
-    mask-size: 24px var(--edge), 100% calc(100% - var(--edge)), auto, auto, auto, auto;
+      url('/img/me/dither-side-left.png'),
+      url('/img/me/dither-side-right.png'),
+      url('/img/me/dither-notch-left.png'),
+      url('/img/me/dither-notch-right.png'),
+      url('/img/me/dither-notch-left.png'),
+      url('/img/me/dither-notch-right.png'),
+      url('/img/me/dither-notch-left.png'),
+      url('/img/me/dither-notch-right.png');
+    mask-repeat: repeat-x, no-repeat, repeat-y, repeat-y, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+    mask-size:
+      24px var(--edge),
+      100% calc(100% - var(--edge)),
+      var(--side) 24px,
+      var(--side) 24px,
+      auto,
+      auto,
+      auto,
+      auto,
+      auto,
+      auto;
     mask-position:
       0 0,
       0 var(--edge),
-      left -150px top 14%,
-      right -120px top 36%,
-      left -210px top 61%,
-      right -180px top 84%;
-    mask-composite: add, subtract, add, add, add, add;
+      left top,
+      right top,
+      left 0 top calc(var(--break-1, -999px) - var(--notch) / 2),
+      right 0 top calc(var(--break-1, -999px) - var(--notch) / 2),
+      left 0 top calc(var(--break-2, -999px) - var(--notch) / 2),
+      right 0 top calc(var(--break-2, -999px) - var(--notch) / 2),
+      left 0 top calc(var(--break-3, -999px) - var(--notch) / 2),
+      right 0 top calc(var(--break-3, -999px) - var(--notch) / 2);
+    mask-composite: add, subtract, add, add, add, add, add, add, add, add;
+
+    @media (min-width: 87.5rem) {
+      --side: 96px;
+    }
   }
 
   .markdown {

@@ -1,14 +1,18 @@
 #!/usr/bin/env node
-// Renders the two masks the zealsprince page cuts its surface with, so the
+// Renders the masks the zealsprince page cuts its surface with, so the
 // printed scene behind it shows through in the scene's own dither.
 //
 // - dither-edge.png tiles along the top of the article: nothing at the top
 //   row, everything by the bottom one
-// - dither-holes.png is a loose cluster of thin patches, placed a few times
-//   down the page
+// - dither-side-left.png and -right.png tile down the sides of a wide
+//   screen, where the print eats in from the edge
+// - dither-notch-left.png and -right.png are the deeper bites it takes
+//   where one section ends and the next begins
 //
-// Both are ordered dither on the same 8x8 Bayer matrix, in cells the size of
-// one printed pixel of the scene (DITHER_PIXEL in the scene's dials).
+// All are ordered dither on the same 8x8 Bayer matrix, in cells the size of
+// one printed pixel of the scene (DITHER_PIXEL in the scene's dials). The
+// edge is opaque where the surface stays. The sides and notches are opaque
+// where it is cut, since the page subtracts them.
 //
 //   npm run dither
 
@@ -76,37 +80,6 @@ async function render(name, columns, rows, cover) {
   console.log(`${name}: ${width}x${height}, ${info.size} bytes`)
 }
 
-// Seeded, so a rerun gives the same patches
-function seeded(seed) {
-  let state = seed
-
-  return () => {
-    state = (state * 1664525 + 1013904223) % 4294967296
-
-    return state / 4294967296
-  }
-}
-
-// Value noise on a grid of random corners
-function noise(seed, grid) {
-  const rand = seeded(seed)
-  const corners = Array.from({ length: (grid + 1) ** 2 }, rand)
-  const at = (x, y) => corners[y * (grid + 1) + x]
-  const ease = t => t * t * (3 - 2 * t)
-
-  return (u, v) => {
-    const x = Math.min(u * grid, grid - 1e-6)
-    const y = Math.min(v * grid, grid - 1e-6)
-    const x0 = Math.floor(x)
-    const y0 = Math.floor(y)
-    const fx = ease(x - x0)
-    const fy = ease(y - y0)
-
-    return (at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx) * (1 - fy)
-      + (at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx) * fy
-  }
-}
-
 // ── The edge ──
 // Eased, so most of the strip is already most of the way to solid and the
 // first line of text is not sitting in holes
@@ -118,21 +91,30 @@ await render('dither-edge.png', 8, EDGE_ROWS, (_, row) => {
   return 1 - (1 - t) ** 2.2
 })
 
-// ── The holes ──
-// Opaque where the surface is cut. Two scales of noise under a round
-// falloff, thresholded so it breaks into a few patches, and never more than
-// `DEEPEST` of the cells gone, so text over one still reads.
-const HOLE_CELLS = 160
-const DEEPEST = 0.62
-const coarse = noise(7, 4)
-const fine = noise(19, 11)
+// ── The sides ──
+// Cut from the outer edge inward: gone at the edge, whole by the inner end.
+// Eased so most of the strip is nearly whole and only its rim breaks up.
+const SIDE_COLUMNS = 32
 
-await render('dither-holes.png', HOLE_CELLS, HOLE_CELLS, (column, row) => {
-  const u = column / (HOLE_CELLS - 1)
-  const v = row / (HOLE_CELLS - 1)
-  const fromCentre = Math.hypot(u - 0.5, v - 0.5) * 2
-  const falloff = Math.max(0, 1 - fromCentre ** 2)
-  const lumps = coarse(u, v) * 0.7 + fine(u, v) * 0.3
+const inward = (column, columns) => (1 - column / (columns - 1)) ** 2.4
 
-  return Math.max(0, (lumps - 0.38) / 0.4) * falloff * DEEPEST
-})
+await render('dither-side-left.png', SIDE_COLUMNS, 8, column => inward(column, SIDE_COLUMNS))
+await render('dither-side-right.png', SIDE_COLUMNS, 8, column => inward(SIDE_COLUMNS - 1 - column, SIDE_COLUMNS))
+
+// ── The notches ──
+// A bite out of the side where two sections part: deepest at the edge and
+// halfway up, closing toward the middle of the page and toward the sections
+// above and below. Never more than `DEEPEST` of the cells gone.
+const NOTCH_COLUMNS = 168
+const NOTCH_ROWS = 48
+const DEEPEST = 0.82
+
+function bite(column, row) {
+  const across = (1 - column / (NOTCH_COLUMNS - 1)) ** 1.6
+  const up = Math.sin(Math.PI * (row + 0.5) / NOTCH_ROWS) ** 2
+
+  return across * up * DEEPEST
+}
+
+await render('dither-notch-left.png', NOTCH_COLUMNS, NOTCH_ROWS, bite)
+await render('dither-notch-right.png', NOTCH_COLUMNS, NOTCH_ROWS, (column, row) => bite(NOTCH_COLUMNS - 1 - column, row))
