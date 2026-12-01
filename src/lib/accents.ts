@@ -11,6 +11,7 @@
  *   is that gold darkened until it reads on white
  * - lethal-company: the deep red both mod icons average out to
  * - me: the ink colour of this site's own me palette
+ * - tenacity: the brand pink from its SCSS, darkened on light to read as text
  */
 export interface Accent {
   light: string
@@ -23,6 +24,7 @@ export const accents: Record<string, Accent> = {
   'catlinman': { light: '#875c0c', dark: '#fece7e' },
   'lethal-company': { light: '#a11d18', dark: '#e8503f' },
   'me': { light: '#9a4a12', dark: '#f0a64a' },
+  'tenacity': { light: '#d1003f', dark: '#ff0153' },
 }
 
 /**

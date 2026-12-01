@@ -195,6 +195,31 @@ export const palettes: Record<string, PalettePair> = {
       scene: '#b10000',
     },
   },
+
+  // Tenacity's own brand: the pink and the deep navy of the CTRL dark theme.
+  // The pink is darkened on light until it passes 4.5:1 as link text.
+  'tenacity': {
+    light: {
+      ...defaults,
+      borderRadius: '0.75rem',
+      background: '#f6f4fb',
+      text: '#2b2440',
+      link: '#d1003f',
+      primary: '#140d26',
+      secondary: '#d8d1ea',
+      scene: '#ff0153',
+    },
+    dark: {
+      ...defaults,
+      borderRadius: '0.75rem',
+      background: '#140d26',
+      text: '#d6d0e6',
+      link: '#ff0153',
+      primary: '#ffffff',
+      secondary: '#2e2350',
+      scene: '#ff0153',
+    },
+  },
 }
 
 export function getPalettePair(style: string | undefined): PalettePair {
