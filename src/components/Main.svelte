@@ -375,7 +375,7 @@
     }
   }
 
-  /* A long title and the links do not fit on one line on a phone */
+  /* A long title and a row of links do not fit on one line on a phone */
   @media (max-width: vars.$breakpoint-md) {
     /* Equal outer columns, so the page name is centred on the screen rather
        than on whatever space the controls happen to leave */
@@ -387,20 +387,27 @@
       justify-content: center;
     }
 
-    // The links drop under the title, so the foot is a row taller and the
-    // stage has to give that up
-    .hero {
-      --hero-foot: calc(var(--hero-title-size) + var(--space-md) + var(--space-lg) + 2.75rem);
+    // The links stand in a column up the right edge, over the stage's
+    // corner. Out of the flow, so however many there are the foot stays one
+    // line of title tall and the stage keeps its height.
+    .hero-foot {
+      position: relative;
     }
 
-    .hero-foot {
-      flex-direction: column;
-      align-items: flex-start;
+    .hero-title {
+      // Clear of the column: one link wide, plus the gap
+      max-width: calc(100% - 32px - var(--space-sm));
     }
 
     .hero-links {
-      align-self: flex-end;
+      position: absolute;
+      right: var(--gutter);
+      bottom: var(--space-lg);
       padding-bottom: 0;
+
+      :global(.social-links) {
+        flex-direction: column;
+      }
     }
   }
 </style>
