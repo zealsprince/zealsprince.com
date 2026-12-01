@@ -58,7 +58,7 @@ export const SKILLS: Skill[] = [
   { name: 'Go', level: 'exceptional', category: 'Languages', icon: 'go', used: ['Savages Corp', 'Tenacity Cloud'] },
   { name: 'Python', level: 'exceptional', category: 'Languages', icon: 'python', used: ['Tenacity Cloud', 'MOP', 'Catlinman'] },
   { name: 'TypeScript', level: 'exceptional', category: 'Languages', icon: 'typescript', used: ['Tenacity Cloud', 'Hivecom', 'This site'] },
-  { name: 'JavaScript', level: 'exceptional', category: 'Languages', icon: 'javascript', used: ['Frontio'] },
+  { name: 'JavaScript', level: 'exceptional', category: 'Languages', icon: 'javascript', used: ['Tenacity Cloud', 'Frontio'] },
   { name: 'C#', level: 'exceptional', category: 'Languages', icon: 'csharp', used: ['Lethal Company'] },
   { name: 'Java', level: 'outstanding', category: 'Languages', icon: 'java', used: ['Tenacity Cloud', 'Catlinman'] },
   { name: 'Lua', level: 'exceptional', category: 'Languages', icon: 'lua', used: ['Catlinman'] },
@@ -85,12 +85,12 @@ export const SKILLS: Skill[] = [
   { name: 'Sanic', level: 'outstanding', category: 'Web', icon: 'python', used: ['Catlinman'] },
 
   // Styling
-  { name: 'CSS/SCSS', level: 'exceptional', category: 'Styling', icon: 'css', used: ['This site'] },
+  { name: 'CSS/SCSS', level: 'exceptional', category: 'Styling', icon: 'css', used: ['Tenacity Cloud', 'This site'] },
   { name: 'Tailwind', level: 'exceptional', category: 'Styling', icon: 'tailwind', used: ['Savages Corp', 'Entreport'] },
   { name: 'Bootstrap', level: 'good', category: 'Styling', icon: 'bootstrap', used: ['MOP'] },
 
   // Database
-  { name: 'PostgreSQL', level: 'exceptional', category: 'Database', icon: 'postgresql', used: ['Hivecom'] },
+  { name: 'PostgreSQL', level: 'exceptional', category: 'Database', icon: 'postgresql', used: ['Tenacity Cloud', 'Hivecom'] },
   { name: 'Supabase', level: 'exceptional', category: 'Database', icon: 'supabase', used: ['Hivecom'] },
   { name: 'MongoDB', level: 'outstanding', category: 'Database', icon: 'mongodb', used: ['Catlinman'] },
   { name: 'GraphQL', level: 'outstanding', category: 'Database', icon: 'graphql', used: ['Tenacity Cloud'] },
@@ -98,6 +98,8 @@ export const SKILLS: Skill[] = [
   { name: 'ElasticSearch', level: 'good', category: 'Database', icon: 'elasticsearch', used: ['Tenacity Cloud'] },
   { name: 'ChromaDB', level: 'good', category: 'Database', icon: 'database' },
   { name: 'AWS RDS', level: 'outstanding', category: 'Database', icon: 'aws', used: ['OEC', 'Savages Corp', 'Tenacity Cloud'] },
+  { name: 'DynamoDB', level: 'exceptional', category: 'Database', icon: 'aws', used: ['OEC', 'Tenacity Cloud'] },
+  { name: 'AWS S3', level: 'exceptional', category: 'Database', icon: 'aws', used: ['OEC', 'Tenacity Cloud'] },
   { name: 'Redis', level: 'outstanding', category: 'Database', icon: 'redis', used: ['OEC', 'Savages Corp', 'Entreport'] },
   { name: 'Parquet', level: 'exceptional', category: 'Database', icon: 'parquet' },
   { name: 'AWS DMS', level: 'advanced', category: 'Database', icon: 'aws', used: ['OEC', 'Savages Corp'] },
@@ -107,7 +109,9 @@ export const SKILLS: Skill[] = [
   { name: 'Kubernetes', level: 'outstanding', category: 'DevOps', icon: 'kubernetes', used: ['zealsprince', 'Catlinman'] },
   { name: 'Nginx', level: 'outstanding', category: 'DevOps', icon: 'nginx', used: ['OEC', 'zealsprince', 'Catlinman'] },
   { name: 'Apache', level: 'good', category: 'DevOps', icon: 'apache', used: ['Frontio'] },
-  { name: 'GitHub Actions', level: 'exceptional', category: 'DevOps', icon: 'githubactions', used: ['Hivecom'] },
+  { name: 'Terraform', level: 'outstanding', category: 'DevOps', icon: 'terraform', used: ['OEC', 'Tenacity Cloud'] },
+  { name: 'AWS CDK', level: 'outstanding', category: 'DevOps', icon: 'aws', used: ['Savages Corp'] },
+  { name: 'GitHub Actions', level: 'exceptional', category: 'DevOps', icon: 'githubactions', used: ['Tenacity Cloud', 'Hivecom'] },
   { name: 'Concourse CI', level: 'outstanding', category: 'DevOps', icon: 'concourse', used: ['MOP'] },
   { name: 'Jenkins', level: 'advanced', category: 'DevOps', icon: 'jenkins', used: ['OEC'] },
 
@@ -126,6 +130,10 @@ export const SKILLS: Skill[] = [
   { name: 'WebSockets', level: 'outstanding', category: 'Tools', icon: 'websockets', used: ['Savages Corp', 'Hivecom', 'zealsprince'] },
   { name: 'Kafka', level: 'advanced', category: 'Tools', icon: 'kafka', used: ['Savages Corp'] },
   { name: 'AWS SQS', level: 'good', category: 'Tools', icon: 'sqs', used: ['OEC', 'Tenacity Cloud'] },
+  { name: 'AWS Lambda', level: 'exceptional', category: 'Tools', icon: 'aws', used: ['OEC', 'Tenacity Cloud'] },
+  { name: 'AWS API Gateway', level: 'exceptional', category: 'Tools', icon: 'aws', used: ['Tenacity Cloud'] },
+  { name: 'AWS Cognito', level: 'exceptional', category: 'Tools', icon: 'aws', used: ['Tenacity Cloud'] },
+  { name: 'Stripe', level: 'outstanding', category: 'Tools', icon: 'stripe', used: ['OEC', 'Savages Corp', 'Entreport', 'Tenacity Cloud'] },
 
   // Management
   { name: 'Trello', level: 'exceptional', category: 'Management', icon: 'trello', used: ['Frontio', 'MOP', 'Catlinman'] },

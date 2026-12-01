@@ -52,9 +52,11 @@ import {
   SiRuby,
   SiRust,
   SiSharp,
+  SiStripe,
   SiSupabase,
   SiTailwindcss,
   SiTensorflow,
+  SiTerraform,
   SiThreedotjs,
   SiTrello,
   SiTypescript,
@@ -127,6 +129,7 @@ export const SKILL_ICONS: Record<string, Component<any>> = {
   githubactions: SiGithubactions,
   concourse: GitBranch,
   jenkins: SiJenkins,
+  terraform: SiTerraform,
 
   // Hypervisors & Cloud Platforms
   aws: Server, // No AWS icon in simple-icons v7
@@ -143,6 +146,7 @@ export const SKILL_ICONS: Record<string, Component<any>> = {
   websockets: MessageSquare,
   kafka: SiApachekafka,
   sqs: Server,
+  stripe: SiStripe,
 
   // Project Management
   trello: SiTrello,
