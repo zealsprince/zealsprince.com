@@ -151,10 +151,58 @@
     }
   }
 
-  function rest() {
+  // A mouse leaving the stage lets go of the piece it was over. A finger
+  // lifting is the same event, and there the piece stays until a tap
+  // elsewhere, so only the mouse counts.
+  function rest(event: PointerEvent) {
+    if (event.pointerType !== 'mouse')
+      return
+
     tilt = { x: 0, y: 0 }
     active = null
   }
+
+  let shot: HTMLElement | undefined = $state()
+
+  // How much a tapped piece grows on a phone, to fill the screen's width.
+  // Measured at the tap, since the stack's own width follows the hero's height.
+  let grow = $state(1)
+
+  // Kept clear of the screen's edges, both sides together. More than it
+  // looks: coming forward toward the eye makes the piece a little larger again.
+  const GROW_MARGIN = 36
+
+  // Taps pick a piece, and a second tap on it puts it back. A mouse is
+  // already over the piece it clicks, so there a click only ever picks.
+  let byTouch = false
+
+  function pick(index: number) {
+    if (byTouch && active === index) {
+      active = null
+
+      return
+    }
+
+    if (shot)
+      grow = Math.max(1, (window.innerWidth - GROW_MARGIN) / shot.clientWidth)
+
+    active = index
+  }
+
+  // A tap anywhere off the pieces puts the stack back
+  $effect(() => {
+    if (active === null)
+      return
+
+    const away = (event: PointerEvent) => {
+      if (!(event.target as Element).closest?.('.piece'))
+        active = null
+    }
+
+    document.addEventListener('pointerdown', away)
+
+    return () => document.removeEventListener('pointerdown', away)
+  })
 
   function key(event: KeyboardEvent) {
     if (event.key === 'Escape')
@@ -171,9 +219,10 @@
   style:--tx={tilt.x}
   style:--ty={tilt.y}
   style:--tall={TALL}
+  style:--grow={grow}
 >
   <div class="depth">
-    <div class="shot" class:joined={active !== null}>
+    <div bind:this={shot} class="shot" class:joined={active !== null}>
       {#each PIECES as p, index (p.name)}
         <button
           type="button"
@@ -196,7 +245,8 @@
           onpointerenter={event => event.pointerType === 'mouse' && !opening && (active = index)}
           onfocus={() => (active = index)}
           onblur={() => (active = null)}
-          onclick={() => (active = index)}
+          onpointerdown={event => (byTouch = event.pointerType !== 'mouse')}
+          onclick={() => pick(index)}
           onkeydown={key}
         >
           <span class="sr-only">{p.name}</span>
@@ -213,7 +263,7 @@
     </div>
   </div>
 
-  <p class="caption" class:shown={piece} id="rox-stage-line" aria-live="polite">
+  <p class="caption" class:shown={piece} class:high={active !== null && active >= PIECES.length / 2} id="rox-stage-line" aria-live="polite">
     {#if piece}
       <strong>{piece.name}</strong>
       <span>{piece.line}</span>
@@ -408,14 +458,41 @@
 
   @media (max-width: 600px) {
     .stage {
-      --caption: 6.5rem;
+      // No room kept under the stack: the caption lies over it instead
+      --caption: 0rem;
+
+      position: relative;
 
       // As wide as the stack's height allows, with room for its drift
-      width: min(100%, calc((var(--stage-height) - var(--caption)) / (var(--tall) + 0.14)));
+      width: min(100%, calc(var(--stage-height) / (var(--tall) + 0.12)));
     }
 
+    // A card over the far end of the stack from the piece it names: the
+    // foot for the top two pieces, the head for the bottom two
     .caption {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      z-index: 2;
+      width: min(calc(100vw - 2 * var(--gutter)), 22rem);
+      min-height: 0;
+      padding: var(--space-xs) var(--space-sm);
+      border: 1px solid var(--rx-border);
+      background: color-mix(in srgb, var(--rx-root) 90%, transparent);
+      backdrop-filter: blur(10px);
       font-size: 0.8rem;
+      translate: -50% 0;
+      pointer-events: none;
+
+      &.high {
+        top: 0;
+        bottom: auto;
+      }
+    }
+
+    // The tapped piece comes forward and fills the screen's width
+    .joined .piece.up {
+      transform: translate3d(0, 0, 60px) scale(var(--grow));
     }
 
     // ── The stack ──
