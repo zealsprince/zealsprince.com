@@ -58,6 +58,7 @@
   let post: Post | undefined = $state.raw()
   let environment: Texture | undefined
   let shown = $state(editor)
+  let drawn = true
   let pageHidden = $state(typeof document !== 'undefined' && document.hidden)
 
   const palette = $derived(getPalette('me', theme.current))
@@ -103,6 +104,12 @@
     }
 
     post.render(size.current.width, size.current.height, renderer.getPixelRatio())
+
+    // The canvas waits unseen for this, its first frame, and fades up from it
+    if (!drawn) {
+      drawn = true
+      renderer.domElement.style.opacity = '1'
+    }
   }, { stage: renderStage, autoInvalidate: false })
 
   // The backdrop stays alive behind the article; the frame drops to the
@@ -126,11 +133,23 @@
 
     return untrack(() => {
       const ratioBefore = dpr.current
-      const renderingBefore = renderer.domElement.style.imageRendering
+      const canvas = renderer.domElement
+      const renderingBefore = canvas.style.imageRendering
+      const opacityBefore = canvas.style.opacity
+      const transitionBefore = canvas.style.transition
+
+      // The backdrop used to appear whole the moment the scene first drew,
+      // over a page that had been sitting plain. It fades up instead. The
+      // editor keeps its canvas as it is.
+      if (!editor) {
+        drawn = false
+        canvas.style.opacity = '0'
+        canvas.style.transition = reduced ? 'none' : `opacity ${stage.fadeIn}s ease`
+      }
       const rendered = autoRender.current
 
       dpr.set(1 / DITHER_PIXEL)
-      renderer.domElement.style.imageRendering = 'pixelated'
+      canvas.style.imageRendering = 'pixelated'
       renderer.transmissionResolutionScale = TRANSMISSION_SCALE
       autoRender.set(false)
 
@@ -142,7 +161,9 @@
       return () => {
         autoRender.set(rendered)
         dpr.set(ratioBefore)
-        renderer.domElement.style.imageRendering = renderingBefore
+        canvas.style.imageRendering = renderingBefore
+        canvas.style.opacity = opacityBefore
+        canvas.style.transition = transitionBefore
 
         if (editor)
           step.rest()
