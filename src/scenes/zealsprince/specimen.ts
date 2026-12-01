@@ -1,53 +1,19 @@
 import type { BufferGeometry, Material } from 'three'
+import type { Geometry } from './geometry/build'
 import type { Materials } from './materials'
 import { CylinderGeometry, InstancedMesh, Matrix4, Mesh, Points, SphereGeometry } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { CENTRE_TILES, LEAF_TILES, SEED, SPECIES } from './dials'
-import { buildCrystals, createFacet } from './geometry/crystal'
-import { buildFlora } from './geometry/flora'
-import { buildGarden } from './geometry/garden'
+import { CENTRE_TILES, LEAF_TILES, SPECIES } from './dials'
 import { buildGlints } from './geometry/glints'
-import { buildGrass } from './geometry/grass'
-import { buildIsland } from './geometry/island'
-import { buildVines } from './geometry/vines'
-import { seeded } from './random'
+import { dome, LEAF_BEND, strip } from './geometry/petals'
 
-// Everything procedural, built once. The order matters: each random stream
-// is drawn from in the same order every load, so the specimen comes out the
-// same, and the garden draws its bevels from the stream the crystals left off.
-//
-// It is a few hundred milliseconds of work on a phone, so it hands the
-// thread back between the heavy steps instead of holding the page for all of
-// it. `breathe` is how: it resolves once the browser has had a turn.
-export async function buildParts(breathe: () => Promise<void>) {
-  const rand = seeded(SEED)
-  const island = buildIsland()
-
-  await breathe()
-
-  const facet = createFacet(seeded(SEED + 5))
-  const { crystals, fractureGeometry } = buildCrystals(island, facet, rand)
-
-  await breathe()
-
-  const flora = buildFlora(island)
-
-  // Adds its stems and leaves to the flora
-  buildVines(island, flora)
-
-  await breathe()
-
-  const grass = buildGrass(island, flora, crystals)
-
-  await breathe()
-
-  const garden = buildGarden(facet)
-  const glints = buildGlints(crystals[0].geometry)
-
-  return { island, crystals, fractureGeometry, flora, grass, garden, glints }
+// The geometry, wherever it was built, with the parts that need the page:
+// the glints paint their star on a canvas.
+export function finishParts(geometry: Geometry) {
+  return { ...geometry, glints: buildGlints(geometry.crystals[0].geometry) }
 }
 
-export type Parts = Awaited<ReturnType<typeof buildParts>>
+export type Parts = ReturnType<typeof finishParts>
 
 export function instanced(geometry: BufferGeometry, material: Material, matrices: Matrix4[]) {
   const mesh = new InstancedMesh(geometry, material, matrices.length)
@@ -72,16 +38,16 @@ export function createMeshes(parts: Parts, materials: Materials) {
       const species = SPECIES[name]
       const placed = flora.petalsBySpecies.get(name)!
 
-      return { name, placed, mesh: instanced(flora.strip(species.petal, 3, species.bend), materials.petal, placed.map(p => p.matrix)) }
+      return { name, placed, mesh: instanced(strip(species.petal, 3, species.bend), materials.petal, placed.map(p => p.matrix)) }
     })
 
   const centreMeshes = [...flora.centresByTile.entries()]
     .filter(([, placed]) => placed.length)
-    .map(([tile, placed]) => ({ placed, mesh: instanced(flora.dome(CENTRE_TILES[tile]), materials.centre, placed.map(p => p.matrix)) }))
+    .map(([tile, placed]) => ({ placed, mesh: instanced(dome(CENTRE_TILES[tile]), materials.centre, placed.map(p => p.matrix)) }))
 
   const leafMeshes = [...flora.leavesByTile.entries()]
     .filter(([, matrices]) => matrices.length)
-    .map(([tile, matrices]) => instanced(flora.strip(LEAF_TILES[tile], 3, flora.LEAF_BEND, 5, 2), materials.leaf, matrices))
+    .map(([tile, matrices]) => instanced(strip(LEAF_TILES[tile], 3, LEAF_BEND, 5, 2), materials.leaf, matrices))
 
   const stemGeometry = mergeGeometries(flora.stems)
 
@@ -97,7 +63,7 @@ export function createMeshes(parts: Parts, materials: Materials) {
   const outcropMesh = new Mesh(grass.outcropGeometry, materials.rock)
   const rootMesh = new Mesh(island.rootGeometry, materials.root)
 
-  const driftGeometry = flora.strip(SPECIES.anemone.petal, 3, SPECIES.anemone.bend)
+  const driftGeometry = strip(SPECIES.anemone.petal, 3, SPECIES.anemone.bend)
   const driftMesh = instanced(driftGeometry, materials.drift, garden.drifting.map(() => new Matrix4()))
 
   const motePoints = new Points(garden.moteGeometry, materials.motes)
