@@ -133,6 +133,11 @@
     // A vertical swipe on a phone still scrolls the page, sideways turns it
     touch-action: pan-y;
 
+    // A press on a focusable box leaves a collapsed selection at its top
+    // left corner, which can show there as a stray caret
+    -webkit-user-select: none;
+    user-select: none;
+
     &:active {
       cursor: grabbing;
     }
