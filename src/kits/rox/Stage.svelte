@@ -18,7 +18,7 @@
   const SEAM = { column: 596, search: 71, playback: 595 }
 
   // Wording from rox.music's feature copy and rox's docs/01-product, cut to a line
-  const PIECES = [
+  const CUTS = [
     {
       x: 0,
       y: 0,
@@ -63,13 +63,36 @@
       name: 'Seek, spectrum and waveform',
       line: 'One gapless stream, with shuffle, repeat, play-next and A-B repeat. Bookmarks sit on the seek strip.',
     },
-  ].map(piece => ({
-    ...piece,
-    left: (100 * piece.x) / SHOT.width,
-    top: (100 * piece.y) / SHOT.height,
-    width: (100 * piece.w) / SHOT.width,
-    height: (100 * piece.h) / SHOT.height,
-  }))
+  ]
+
+  // A phone is taller than the window is wide, and the whole shot across it
+  // is too small to read. There the window comes apart for good: the four
+  // pieces stack, each at the full width, with a sliver of air between.
+  // Heights and tops are in widths of that column.
+  const TALL_GAP = 0.02
+  const TALL_DRIFT = [[0, -2], [-2.5, -0.5], [2.5, 0.5], [0, 2]]
+  const TALL = CUTS.reduce((height, cut) => height + cut.h / cut.w, 0) + TALL_GAP * (CUTS.length - 1)
+
+  let stacked = 0
+
+  const PIECES = CUTS.map((piece, index) => {
+    const tallHeight = piece.h / piece.w
+    const tallTop = stacked
+
+    stacked += tallHeight + TALL_GAP
+
+    return {
+      ...piece,
+      left: (100 * piece.x) / SHOT.width,
+      top: (100 * piece.y) / SHOT.height,
+      width: (100 * piece.w) / SHOT.width,
+      height: (100 * piece.h) / SHOT.height,
+      tallTop: (100 * tallTop) / TALL,
+      tallHeight: (100 * tallHeight) / TALL,
+      tallDx: TALL_DRIFT[index][0],
+      tallDy: TALL_DRIFT[index][1],
+    }
+  })
 
   let active: number | null = $state(null)
   let tilt = $state({ x: 0, y: 0 })
@@ -85,7 +108,7 @@
   const ARRIVE_BY = 2500
 
   // Has to match the query on .whole below, or the wait is on the wrong file
-  const SHARP = '(min-width: 48rem) and (min-resolution: 1.5dppx), (min-width: 100rem)'
+  const SHARP = '(min-resolution: 1.5dppx), (min-width: 100rem)'
 
   onMount(() => {
     const shot = new Image()
@@ -147,6 +170,7 @@
   onpointerleave={rest}
   style:--tx={tilt.x}
   style:--ty={tilt.y}
+  style:--tall={TALL}
 >
   <div class="depth">
     <div class="shot" class:joined={active !== null}>
@@ -157,12 +181,16 @@
           class:up={active === index}
           aria-pressed={active === index}
           aria-describedby={active === index ? 'rox-stage-line' : undefined}
-          style:left="{p.left}%"
-          style:top="{p.top}%"
-          style:width="{p.width}%"
-          style:height="{p.height}%"
-          style:--dx="{p.dx}cqw"
-          style:--dy="{p.dy}cqw"
+          style:--wide-left="{p.left}%"
+          style:--wide-top="{p.top}%"
+          style:--wide-width="{p.width}%"
+          style:--wide-height="{p.height}%"
+          style:--wide-dx="{p.dx}cqw"
+          style:--wide-dy="{p.dy}cqw"
+          style:--tall-top="{p.tallTop}%"
+          style:--tall-height="{p.tallHeight}%"
+          style:--tall-dx="{p.tallDx}cqw"
+          style:--tall-dy="{p.tallDy}cqw"
           style:--z="{p.z}px"
           style:--i={index}
           onpointerenter={event => event.pointerType === 'mouse' && !opening && (active = index)}
@@ -237,7 +265,16 @@
   // No border on the piece: the offsets inside are percentages of it, and a
   // border would push the picture off its seam. The hairline is an outline.
   .piece {
+    // Where it sits in the window, and how far it drifts out of it. The
+    // phone rules at the end swap these for its place in the stack.
+    --dx: var(--wide-dx);
+    --dy: var(--wide-dy);
+
     position: absolute;
+    left: var(--wide-left);
+    top: var(--wide-top);
+    width: var(--wide-width);
+    height: var(--wide-height);
     display: block;
     margin: 0;
     padding: 0;
@@ -333,7 +370,8 @@
 
   // The original is 1416 wide, short of the stage on a dense or a very wide
   // screen. Those get a 2x upscale of it (Real-ESRGAN, realesr-animevideov3).
-  @media (min-width: 48rem) and (min-resolution: 1.5dppx), (min-width: 100rem) {
+  // A phone is on the list: stacked, one piece of the window fills its width.
+  @media (min-resolution: 1.5dppx), (min-width: 100rem) {
     .whole {
       background-image: url('/img/rox/default-dark-2832.webp');
     }
@@ -371,10 +409,31 @@
   @media (max-width: 600px) {
     .stage {
       --caption: 6.5rem;
+
+      // As wide as the stack's height allows, with room for its drift
+      width: min(100%, calc((var(--stage-height) - var(--caption)) / (var(--tall) + 0.14)));
     }
 
     .caption {
       font-size: 0.8rem;
+    }
+
+    // ── The stack ──
+    .shot {
+      aspect-ratio: 1 / var(--tall);
+      transform:
+        rotateX(calc(5deg - var(--ty) * 3deg))
+        rotateY(calc(-5deg + var(--tx) * 5deg));
+    }
+
+    .piece {
+      --dx: var(--tall-dx);
+      --dy: var(--tall-dy);
+
+      left: 0;
+      top: var(--tall-top);
+      width: 100%;
+      height: var(--tall-height);
     }
   }
 
