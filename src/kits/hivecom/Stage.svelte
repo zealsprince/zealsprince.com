@@ -380,7 +380,7 @@
 
 <!-- Positioned against the hero itself rather than the stage cell, so the
      globe fills the hero the way LandingHeroGlobe fills hivecom.net's -->
-<div class="hc-stage" class:docked bind:this={sky} bind:clientWidth={skyWidth}>
+<div class="hc-stage" class:docked class:orbiting={satellites !== undefined} bind:this={sky} bind:clientWidth={skyWidth}>
   <div class="planet" bind:this={planet}>
     <div class="ghost" class:faded={globeVisible} aria-hidden="true"></div>
     <div class="globe" class:visible={globeVisible} bind:this={globeEl} aria-hidden="true"></div>
@@ -578,6 +578,27 @@
     width: 100%;
     height: 100%;
     pointer-events: none;
+  }
+
+  // The satellites mount the moment the globe is ready, while the planet is
+  // still fading up out of its ghost. They come up with it instead of
+  // appearing whole on a globe that is barely there.
+  .orbits,
+  .sat {
+    opacity: 0;
+    transition: opacity 1400ms ease;
+  }
+
+  .orbiting .orbits,
+  .orbiting .sat {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .orbits,
+    .sat {
+      transition: none;
+    }
   }
 
   // ── Satellites ──
