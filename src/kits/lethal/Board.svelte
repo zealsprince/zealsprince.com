@@ -152,7 +152,11 @@
             <span class="state">{faults[i] ? 'Fault' : 'Nominal'}</span>
           </header>
 
-          <p class="readout">{faults[i] ? system.fault : 'Operating normally'}</p>
+          <!-- Both readings are set and one shown, so the panel is always the height of the taller -->
+          <p class="readout either">
+            <span class:shown={!faults[i]}>Operating normally</span>
+            <span class:shown={faults[i]}>{system.fault}</span>
+          </p>
           <p class="effect">{system.effect}</p>
 
           <button type="button" class="trip" disabled={faults[i]} onclick={() => fail(i)}>
@@ -165,7 +169,10 @@
     <div class="recovery" class:needed={anyFault}>
       <div class="bot">
         <p class="lc-label">Repair bot</p>
-        <p class="bot-state">{anyFault ? 'In the dungeon, waiting' : 'Not needed today'}</p>
+        <p class="bot-state either">
+          <span class:shown={!anyFault}>Not needed today</span>
+          <span class:shown={anyFault}>In the dungeon, waiting</span>
+        </p>
         {#if recovery}
           <p class="bot-note">{recovery}</p>
         {/if}
@@ -251,6 +258,22 @@
     line-height: 1.1;
     color: var(--color-primary);
     min-height: 2.2em;
+  }
+
+  // A line that reads one of two things. Both sit in the same cell, so the
+  // line takes the taller one's height and a failing system never moves the
+  // board.
+  .either {
+    display: grid;
+
+    span {
+      grid-area: 1 / 1;
+      visibility: hidden;
+    }
+
+    .shown {
+      visibility: visible;
+    }
   }
 
   .effect {
@@ -361,7 +384,17 @@
     font-size: 0.76rem;
     line-height: 1.7;
     color: var(--lc-dim);
-    min-height: calc(4 * 1.7em);
+
+    // Always four lines tall, and a line too long for the board is cut
+    // short, so the log filling up never moves what is under it
+    height: calc(4 * 1.7em);
+    overflow: hidden;
+
+    li {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
 
     li:last-child {
       color: var(--color-primary);
