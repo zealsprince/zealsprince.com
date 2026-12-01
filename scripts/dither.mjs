@@ -1,18 +1,15 @@
 #!/usr/bin/env node
 // Renders the masks the zealsprince page cuts its surface with, so the
-// printed scene behind it shows through in the scene's own dither.
+// printed scene behind it shows through.
 //
 // - dither-edge.png tiles along the top of the article: nothing at the top
-//   row, everything by the bottom one
-// - dither-side-left.png and -right.png tile down the sides of a wide
-//   screen, where the print eats in from the edge
-// - dither-notch-left.png and -right.png are the deeper bites it takes
-//   where one section ends and the next begins
-//
-// All are ordered dither on the same 8x8 Bayer matrix, in cells the size of
-// one printed pixel of the scene (DITHER_PIXEL in the scene's dials). The
-// edge is opaque where the surface stays. The sides and notches are opaque
-// where it is cut, since the page subtracts them.
+//   row, everything by the bottom one. Ordered dither on an 8x8 Bayer
+//   matrix, in cells the size of one printed pixel of the scene
+//   (DITHER_PIXEL in the scene's dials). Opaque where the surface stays.
+// - surface-clouds.png is the loose cloud the surface thins in further
+//   down. Soft, with no dither of its own: the page scrolls over the print,
+//   and a cut with hard cells crawls against the print's cells as it goes.
+//   Opaque where the surface thins, since the page subtracts it. It tiles.
 //
 //   npm run dither
 
@@ -91,30 +88,64 @@ await render('dither-edge.png', 8, EDGE_ROWS, (_, row) => {
   return 1 - (1 - t) ** 2.2
 })
 
-// ── The sides ──
-// Cut from the outer edge inward: gone at the edge, whole by the inner end.
-// Eased so most of the strip is nearly whole and only its rim breaks up.
-const SIDE_COLUMNS = 32
+// ── The clouds ──
+// Three octaves of noise that wrap at the edges, so the tile repeats with no
+// seam. Small, and stretched by the page: stretching is what keeps it soft.
+const CLOUD = { width: 192, height: 288 }
 
-const inward = (column, columns) => (1 - column / (columns - 1)) ** 2.4
+// A deterministic stream, so a rerun gives the same clouds
+function seeded(seed) {
+  let state = seed
 
-await render('dither-side-left.png', SIDE_COLUMNS, 8, column => inward(column, SIDE_COLUMNS))
-await render('dither-side-right.png', SIDE_COLUMNS, 8, column => inward(SIDE_COLUMNS - 1 - column, SIDE_COLUMNS))
+  return () => {
+    state = (state * 1664525 + 1013904223) % 4294967296
 
-// ── The notches ──
-// A bite out of the side where two sections part: deepest at the edge and
-// halfway up, closing toward the middle of the page and toward the sections
-// above and below. Never more than `DEEPEST` of the cells gone.
-const NOTCH_COLUMNS = 168
-const NOTCH_ROWS = 48
-const DEEPEST = 0.82
-
-function bite(column, row) {
-  const across = (1 - column / (NOTCH_COLUMNS - 1)) ** 1.6
-  const up = Math.sin(Math.PI * (row + 0.5) / NOTCH_ROWS) ** 2
-
-  return across * up * DEEPEST
+    return state / 4294967296
+  }
 }
 
-await render('dither-notch-left.png', NOTCH_COLUMNS, NOTCH_ROWS, bite)
-await render('dither-notch-right.png', NOTCH_COLUMNS, NOTCH_ROWS, (column, row) => bite(NOTCH_COLUMNS - 1 - column, row))
+// Value noise on a grid of random corners that wraps round
+function wrapped(seed, columns, rows) {
+  const rand = seeded(seed)
+  const corners = Array.from({ length: columns * rows }, rand)
+  const at = (x, y) => corners[(y % rows) * columns + (x % columns)]
+  const ease = t => t * t * (3 - 2 * t)
+
+  return (u, v) => {
+    const x = u * columns
+    const y = v * rows
+    const x0 = Math.floor(x)
+    const y0 = Math.floor(y)
+    const fx = ease(x - x0)
+    const fy = ease(y - y0)
+
+    return (at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx) * (1 - fy)
+      + (at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx) * fy
+  }
+}
+
+const octaves = [wrapped(11, 2, 3), wrapped(23, 4, 6), wrapped(37, 8, 12)]
+function smooth(low, high, value) {
+  const t = Math.min(1, Math.max(0, (value - low) / (high - low)))
+
+  return t * t * (3 - 2 * t)
+}
+
+const cloud = Buffer.alloc(CLOUD.width * CLOUD.height * 4, 255)
+
+for (let y = 0; y < CLOUD.height; y++) {
+  for (let x = 0; x < CLOUD.width; x++) {
+    const u = x / CLOUD.width
+    const v = y / CLOUD.height
+    const lumps = octaves[0](u, v) * 0.55 + octaves[1](u, v) * 0.3 + octaves[2](u, v) * 0.15
+
+    // Most of the tile stays whole. The cloud is the upper part of the noise.
+    cloud[(y * CLOUD.width + x) * 4 + 3] = Math.round(smooth(0.5, 0.74, lumps) * 255)
+  }
+}
+
+const cloudInfo = await sharp(cloud, { raw: { width: CLOUD.width, height: CLOUD.height, channels: 4 } })
+  .png({ compressionLevel: 9 })
+  .toFile(path.join(out, 'surface-clouds.png'))
+
+console.log(`surface-clouds.png: ${CLOUD.width}x${CLOUD.height}, ${cloudInfo.size} bytes`)

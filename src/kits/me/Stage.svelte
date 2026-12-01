@@ -16,9 +16,6 @@
 
   const STEP = 0.25
 
-  // How many section breaks the page's surface has a bite ready for
-  const BREAKS = 3
-
   let layer: HTMLElement | undefined = $state()
   let last: { x: number, y: number } | null = null
 
@@ -46,50 +43,7 @@
 
     observer.observe(layer!)
 
-    // Where the article's sections part, for the bites the page's surface
-    // has taken out of it there (kit.scss): halfway between one wide block
-    // and the next, and between the last and the footer. From layout offsets,
-    // which the blocks' reveal slide doesn't move.
-    const page = layer!.closest('main')
-    const content = page?.querySelector<HTMLElement>('.content')
-
-    const topIn = (node: HTMLElement) => {
-      let top = 0
-
-      for (let at: HTMLElement | null = node; at && at !== content; at = at.offsetParent as HTMLElement | null)
-        top += at.offsetTop
-
-      return top
-    }
-
-    const measure = () => {
-      if (!page || !content)
-        return
-
-      const blocks = [...content.querySelectorAll<HTMLElement>('.content-blocks > [data-width], footer')]
-
-      for (let i = 1; i <= BREAKS; i++) {
-        const above = blocks[i - 1]
-        const below = blocks[i]
-
-        if (above && below)
-          page.style.setProperty(`--break-${i}`, `${Math.round((topIn(above) + above.offsetHeight + topIn(below)) / 2)}px`)
-        else
-          page.style.removeProperty(`--break-${i}`)
-      }
-    }
-
-    const sizes = new ResizeObserver(measure)
-
-    if (content)
-      sizes.observe(content)
-
     return () => {
-      sizes.disconnect()
-
-      for (let i = 1; i <= BREAKS; i++)
-        page?.style.removeProperty(`--break-${i}`)
-
       observer.disconnect()
       frame.element = null
       view.visible = true
