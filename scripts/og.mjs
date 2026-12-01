@@ -54,6 +54,10 @@ const cards = {
     panel: { image: '/img/lethal-company/art.webp', position: 'centre' },
     icons: ['/img/lethal-company/locker.png', '/img/lethal-company/malfunctions.png'],
   },
+  'tenacity': {
+    description: 'The cloud security and cost company I co-founded. Two products on a Go platform with a rule language of its own.',
+    panel: { image: '/img/tenacity/ctrl-home-dark-1800.webp', position: 'left top' },
+  },
   'hivecom': {
     description: 'A community of friends since 2013. Our own IRC and TeamSpeak, Discord bridged in, and an open-source platform behind it.',
     mark: { image: '/img/hivecom/globe.svg', width: 820 },

@@ -1,0 +1,79 @@
+// Everything here is scoped to the Tenacity page. A kit stylesheet stays
+// loaded after you navigate away, so an unscoped rule would leak onto the
+// next page.
+//
+// The --tn-* colours are Tenacity's own, lifted from the website's SCSS and
+// the two web apps. The -ink variants are those colours moved until they read
+// as text on this page's background.
+main[data-kit='tenacity'] {
+  --tn-pink: #ff0153;
+  --tn-purple: #6d0198;
+  --tn-violet: #755dd5;
+  --tn-blue: #3788d1;
+  --tn-cyan: #43fdff;
+  --tn-magenta: #ff47ff;
+
+  // Tenacity AI's #6200ff, lifted so it reads on the navy
+  --tn-ai: #9d7bff;
+  --tn-pass: #4ade9a;
+  --tn-violet-ink: #a99bf2;
+  --tn-blue-ink: #6fb4f3;
+  --tn-cyan-ink: #43fdff;
+
+  --tn-dim: color-mix(in srgb, var(--color-text) 66%, var(--color-background));
+  --tn-line: color-mix(in srgb, #ffffff 11%, transparent);
+  // Solid, so a tile reads the same wherever it sits
+  --tn-panel: color-mix(in srgb, #ffffff 4.5%, var(--color-background));
+  --tn-well: color-mix(in srgb, #000000 26%, var(--color-background));
+  --cta-ink: #ffffff;
+
+  --heading-weight: 700;
+  --heading-transform: none;
+  --heading-tracking: -0.02em;
+
+  --content-surface: color-mix(in srgb, var(--color-background) 90%, transparent);
+  --content-filter: blur(28px);
+  --content-edge: 1px solid var(--tn-line);
+
+  // The heading's rule in the brand gradient, fading out before the edge
+  .markdown h2 {
+    color: var(--color-primary);
+
+    &::after {
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--tn-pink), var(--tn-purple) 45%, transparent);
+    }
+  }
+
+  .markdown strong {
+    color: var(--color-primary);
+    font-weight: 650;
+  }
+
+  .markdown code {
+    padding: 0.1em 0.35em;
+    border-radius: 0.3em;
+    background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+  }
+
+  // The stage's blobs run under the title, so the title is lifted over them
+  .hero-foot {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+:root.light main[data-kit='tenacity'] {
+  --tn-ai: #6200ff;
+  --tn-pass: #0d8552;
+  --tn-violet-ink: #5a45c4;
+  --tn-blue-ink: #1d6cb3;
+  --tn-cyan-ink: #087c84;
+
+  --tn-line: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  --tn-panel: #ffffff;
+  --tn-well: color-mix(in srgb, var(--color-primary) 5%, #ffffff);
+}
