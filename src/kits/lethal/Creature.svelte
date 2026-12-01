@@ -1,12 +1,14 @@
 <script lang="ts">
+  import type { Field } from './Mod.svelte'
   import Cta from '$/components/Embeds/Cta.svelte'
   import { prefersReducedMotion } from '$/lib/client/motion'
-  import { reveal } from '$/lib/client/reveal'
   import { playWhenNear } from '$/lib/client/video'
+  import Mod from './Mod.svelte'
 
-  interface Field {
-    label: string
-    value: string
+  interface Shot {
+    image: string
+    alt: string
+    caption?: string
   }
 
   interface Observation {
@@ -17,11 +19,14 @@
   interface Props {
     id?: string
     name: string
-    image: string
-    alt: string
+    /** The mod's icon, in the header */
+    image?: string
+    alt?: string
     /** The terminal's bestiary clip of the creature, and its first frame */
     video?: string
     poster?: string
+    /** Photographs for the evidence column, beside the clip */
+    shots?: Shot[]
     summary?: string
     fields?: Field[]
     /** Numbered behaviour notes. Room for the detail the page does not have yet. */
@@ -40,6 +45,7 @@
     alt,
     video,
     poster,
+    shots = [],
     summary,
     fields = [],
     observations = [],
@@ -61,101 +67,93 @@
   }
 </script>
 
-<section {id} class="creature" data-width="wide" use:reveal>
-  <div class="plate-col">
-    <figure class="shot">
-      <div class="plate">
-        <img src={image} {alt} width="1024" height="1024" loading="lazy" decoding="async" />
-      </div>
-      <figcaption class="lc-label caption">Specimen photo.</figcaption>
-    </figure>
+<Mod {id} kicker="Creature file" {name} {image} {alt} {summary} {fields}>
+  <div class="creature" class:bare={!video && !shots.length}>
+    {#if video || shots.length}
+      <div class="plate-col">
+        {#if video}
+          <figure class="shot">
+            <div class="plate scan">
+              <video
+                src={video}
+                {poster}
+                width="720"
+                height="480"
+                muted
+                loop
+                playsinline
+                preload="none"
+                aria-label="{name}, turning as a wireframe in the terminal's bestiary"
+                use:scan
+              ></video>
+            </div>
+            <figcaption class="lc-label caption">Terminal bestiary scan.</figcaption>
+          </figure>
+        {/if}
 
-    {#if video}
-      <figure class="shot">
-        <div class="plate scan">
-          <video
-            src={video}
-            {poster}
-            width="720"
-            height="480"
-            muted
-            loop
-            playsinline
-            preload="none"
-            aria-label="{name}, turning as a wireframe in the terminal's bestiary"
-            use:scan
-          ></video>
-        </div>
-        <figcaption class="lc-label caption">Terminal bestiary scan.</figcaption>
-      </figure>
-    {/if}
-  </div>
-
-  <div class="file">
-    <header class="head">
-      <p class="lc-label">Creature file</p>
-      <h2>{name}</h2>
-      {#if summary}
-        <p class="summary">{summary}</p>
-      {/if}
-    </header>
-
-    {#if fields.length}
-      <dl class="fields">
-        {#each fields as field (field.label)}
-          <div>
-            <dt class="lc-label">{field.label}</dt>
-            <dd>{field.value}</dd>
-          </div>
+        {#each shots as shot (shot.image)}
+          <figure class="shot">
+            <div class="plate">
+              <img src={shot.image} alt={shot.alt} width="1024" height="1024" loading="lazy" decoding="async" />
+            </div>
+            {#if shot.caption}
+              <figcaption class="lc-label caption">{shot.caption}</figcaption>
+            {/if}
+          </figure>
         {/each}
-      </dl>
-    {/if}
-
-    {#if html}
-      <div class="report">
-        <h3 class="lc-label">Incident report</h3>
-        <!-- eslint-disable-next-line svelte/no-at-html-tags -- rendered from the site's own markdown -->
-        {@html html}
       </div>
     {/if}
 
-    {#if observations.length}
-      <div class="report">
-        <h3 class="lc-label">Observed behaviour</h3>
-        <ol class="observations">
-          {#each observations as note (note.label)}
-            <li><strong>{note.label}</strong> {note.text}</li>
-          {/each}
-        </ol>
-      </div>
-    {/if}
+    <div class="file">
+      {#if html}
+        <div class="report">
+          <h3 class="lc-label">Incident report</h3>
+          <!-- eslint-disable-next-line svelte/no-at-html-tags -- rendered from the site's own markdown -->
+          {@html html}
+        </div>
+      {/if}
 
-    {#if assessment}
-      <div class="assessment">
-        <h3 class="lc-label">Assessment</h3>
-        <p>{assessment}</p>
-      </div>
-    {/if}
+      {#if observations.length}
+        <div class="report">
+          <h3 class="lc-label">Observed behaviour</h3>
+          <ol class="observations">
+            {#each observations as note (note.label)}
+              <li><strong>{note.label}</strong> {note.text}</li>
+            {/each}
+          </ol>
+        </div>
+      {/if}
 
-    {#if href}
-      <Cta actions={[{ label: cta, href }]} />
-    {/if}
+      {#if assessment}
+        <div class="assessment">
+          <h3 class="lc-label">Assessment</h3>
+          <p>{assessment}</p>
+        </div>
+      {/if}
+
+      {#if href}
+        <Cta actions={[{ label: cta, href }]} />
+      {/if}
+    </div>
   </div>
-</section>
+</Mod>
 
 <style lang="scss">
   @use "@/vars.scss" as vars;
 
   .creature {
-    scroll-margin-top: var(--chrome-height);
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
     gap: var(--space-lg);
-    margin-block: 0 var(--space-2xl);
     align-items: start;
   }
 
-  // ── Specimen plate ──
+  // Nothing for the evidence column yet, so the file takes the reading width
+  .creature.bare {
+    grid-template-columns: minmax(0, 46rem);
+  }
+
+  // ── Evidence ──
 
   .plate-col {
     position: sticky;
@@ -202,48 +200,13 @@
     background: var(--lc-panel);
   }
 
-  .head {
-    padding-bottom: var(--space-sm);
-    border-bottom: 2px solid var(--color-primary);
-
-    p {
-      margin: 0;
-    }
-  }
-
-  .head h2 {
-    margin: 0.2rem 0 0.4rem;
-    font-size: 3rem;
-    color: var(--color-link);
-    text-shadow: var(--lc-glow);
-  }
-
-  .summary {
-    color: var(--color-primary);
-  }
-
-  .fields {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    margin: 0;
-    border-bottom: 1px solid var(--lc-line);
-
-    div {
-      display: grid;
-      gap: 0.15rem;
-      padding: 0.6rem 0.75rem 0.6rem 0;
-      border-bottom: 1px dashed var(--lc-line);
-    }
-
-    dd {
-      margin: 0;
-      color: var(--color-primary);
-    }
-  }
-
   .report,
   .assessment {
     margin-top: var(--space-md);
+  }
+
+  .file > :first-child {
+    margin-top: 0;
   }
 
   .file h3 {
@@ -311,11 +274,7 @@
 
   @media (max-width: vars.$breakpoint-md) {
     .file {
-      padding: var(--space-sm) var(--space-md) var(--space-md);
-    }
-
-    .head h2 {
-      font-size: 2.5rem;
+      padding: var(--space-sm) var(--space-sm) var(--space-md);
     }
   }
 </style>
