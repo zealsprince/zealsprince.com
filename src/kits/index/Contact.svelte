@@ -1,5 +1,6 @@
 <script lang="ts">
   import { reveal } from '$/lib/client/reveal'
+  import { Check, Copy, FileUser } from '@lucide/svelte'
 
   interface Document {
     label: string
@@ -39,15 +40,27 @@
   <a class="address" href="mailto:{email}">{email}</a>
 
   <div class="actions">
-    <button type="button" onclick={copy}>{copied ? 'Copied' : 'Copy address'}</button>
+    <button type="button" class="copy" onclick={copy}>
+      {#if copied}
+        <Check size={14} aria-hidden="true" />
+      {:else}
+        <Copy size={14} aria-hidden="true" />
+      {/if}
+      {copied ? 'Copied' : 'Copy address'}
+    </button>
 
     {#each cv as document (document.href)}
-      <a href={document.href} target="_blank" rel="noopener">CV, {document.label}</a>
+      <a href={document.href} target="_blank" rel="noopener">
+        <FileUser size={14} aria-hidden="true" />
+        CV, {document.label}
+      </a>
     {/each}
   </div>
 </section>
 
 <style lang="scss">
+  @use "@/vars.scss" as vars;
+
   .contact {
     display: flex;
     flex-direction: column;
@@ -88,6 +101,10 @@
 
     button,
     a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
       padding: 0.4rem 0.9rem;
       border: 1px solid var(--color-secondary);
       border-radius: 999px;
@@ -106,6 +123,47 @@
       &:focus-visible {
         border-color: var(--color-link);
         color: var(--color-link) !important;
+      }
+    }
+
+    // Copying is the thing most people came to do
+    .copy {
+      border-color: color-mix(in srgb, var(--color-link) 60%, transparent);
+      color: var(--color-link);
+    }
+  }
+
+  // On a phone it is a card to act on: everything on the centre line, the
+  // address on one line, and the buttons wide enough for a thumb
+  @media (max-width: vars.$breakpoint-md) {
+    .contact {
+      align-items: center;
+      gap: var(--space-md);
+      text-align: center;
+    }
+
+    .note :global(p) {
+      text-align: center;
+    }
+
+    .address {
+      align-self: center;
+      font-size: clamp(1.25rem, 6.6vw, 2rem);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+      max-width: 22rem;
+
+      button,
+      a {
+        padding-block: 0.7rem;
+      }
+
+      .copy {
+        grid-column: 1 / -1;
       }
     }
   }
