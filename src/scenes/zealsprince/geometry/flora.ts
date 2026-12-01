@@ -7,6 +7,7 @@ import {
   CENTRE_DOME,
   CENTRE_TILES,
   CRYSTAL_RADIUS,
+  CRYSTAL_TAPER,
   LEAF_TILES,
   PETAL_TONES,
   ROSETTE_LEAVES,
@@ -176,7 +177,7 @@ export function buildFlora(island: Island) {
   // How far a stem keeps off the crystal's axis at a given height, so it
   // winds round the glass instead of through it
   function clearance(y: number) {
-    const taper = y > 0.9 ? Math.max(0.25, 1 - (y - 0.9) / 1.1) : 1
+    const taper = y > CRYSTAL_TAPER.from ? Math.max(CRYSTAL_TAPER.least, 1 - (y - CRYSTAL_TAPER.from) / CRYSTAL_TAPER.over) : 1
 
     return CRYSTAL_RADIUS * 1.18 * taper
   }

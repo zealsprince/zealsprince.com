@@ -15,6 +15,11 @@ export const SEED = 1715
 export const CRYSTAL_HEIGHT = 3.6
 export const CRYSTAL_RADIUS = 0.95
 
+// How the main crystal narrows to its point, as the stems read it to keep
+// clear and the wind to stay out of the glass: full width up to `from`,
+// then down to `least` of it over the next `over` units
+export const CRYSTAL_TAPER = { from: 0.9, over: 1.1, least: 0.25 }
+
 // Smaller crystals round the foot, on top of the two hand placed ones
 export const CLUSTER_COUNT = 5
 
@@ -152,6 +157,15 @@ export const HANG = { wind: 0.75, lag: 0.55, turn: 1, max: 1 }
 
 // Every leaf's free end flutters: how far against its length, and how fast
 export const FLUTTER = { reach: 0.05, speed: 2.7 }
+
+// What stands up off the crown, the flowers and their stems: the lean in
+// radians it takes from the wind and from the turning, the seconds of delay
+// per unit up its length, and the furthest it may lean. A head sits up to
+// 3.9 units above the rim, so a hundredth of a radian moves it a long way.
+export const LEAN = { wind: 0.2, lag: 0.25, turn: 0.1, max: 0.08 }
+
+// A petal's free end flutters less than a leaf's
+export const PETAL_FLUTTER = { reach: 0.03, speed: 2.1 }
 
 // Build: read once when the scene is made
 

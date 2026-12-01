@@ -83,7 +83,7 @@ export function createMeshes(parts: Parts, materials: Materials) {
   const rootMesh = new Mesh(island.rootGeometry, materials.root)
 
   const driftGeometry = flora.strip(SPECIES.anemone.petal, 3, SPECIES.anemone.bend)
-  const driftMesh = instanced(driftGeometry, materials.petal, garden.drifting.map(() => new Matrix4()))
+  const driftMesh = instanced(driftGeometry, materials.drift, garden.drifting.map(() => new Matrix4()))
 
   const motePoints = new Points(garden.moteGeometry, materials.motes)
   motePoints.frustumCulled = false

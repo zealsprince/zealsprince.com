@@ -1,6 +1,8 @@
 uniform float uRimY;
 uniform vec4 uHang;
 uniform vec2 uFlutter;
+uniform vec4 uLean;
+uniform vec4 uGlass;
 
 #include ./chunks/wind.glsl;
 
@@ -31,4 +33,31 @@ vec3 hangAt(vec3 at) {
   tilt /= length(tilt);
 
   return vec3(tilt.x * sin(angle), 1.0 - cos(angle), tilt.y * sin(angle)) * drop;
+}
+
+// How far a point on something standing up off the crown leans, by how far
+// above the rim it is. Everything below it turns as one about the rim, the
+// same as a vine does hanging the other way, so a stem, its leaves and the
+// head on its end, each asked at the spot they meet, stay joined.
+vec3 leanAt(vec3 at) {
+  float rise = at.y - uRimY;
+
+  if (rise <= 0.0)
+    return vec3(0.0);
+
+  // No wind gets inside the main crystal, so what grows up through it
+  // holds still until it clears the glass
+  float taper = at.y > uGlass.y ? max(uGlass.w, 1.0 - (at.y - uGlass.y) / uGlass.z) : 1.0;
+  float open = smoothstep(0.8, 1.1, length(at.xz) / (uGlass.x * taper));
+
+  // A gust reaches the head a moment after the foot
+  vec2 push = windAt(at.xz, 0.0, uWindTime - rise * uLean.y) * uLean.x + turnAt(at.xz) * uLean.z;
+  float angle = min(length(push), uLean.w) * open;
+
+  if (angle < 1e-4)
+    return vec3(0.0);
+
+  push /= length(push);
+
+  return vec3(push.x * sin(angle), cos(angle) - 1.0, push.y * sin(angle)) * rise;
 }

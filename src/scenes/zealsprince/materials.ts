@@ -5,6 +5,8 @@ import { Color, DoubleSide, MeshPhysicalMaterial, MeshStandardMaterial, ShaderMa
 import { crystal, lights, tints } from './controls.svelte'
 import {
   CONTACT,
+  CRYSTAL_RADIUS,
+  CRYSTAL_TAPER,
   CUTOUT,
   FLUTTER,
   GARDEN,
@@ -20,12 +22,14 @@ import {
   ISLAND,
   LEAF_GLOW,
   LEAF_UNDERSIDE,
+  LEAN,
   MOSS_COVER,
   MOSS_SPILL,
   MOTE_SIZE,
   MUSHROOMS,
   NOTCH_SPILL,
   PETAL_BUMP,
+  PETAL_FLUTTER,
   PETAL_GLOW,
   PETAL_UNDERSIDE,
   ROCK_TEXTURE_SCALE,
@@ -114,7 +118,8 @@ const THIN: Hook = {
   fragment: [['color_fragment', thinColourFrag], ['emissivemap_fragment', thinEmissiveFrag]],
 }
 
-// Swings what hangs below the rim, and flutters leaves
+// Swings what hangs below the rim, leans what stands above it, and flutters
+// the free end of a leaf or a petal
 const SWAY: Hook = {
   vertexHead: swayParsVert,
   vertex: [['begin_vertex', swayVert]],
@@ -221,20 +226,25 @@ export function createMaterials(island: Pick<Island, 'CROWN_BASE' | 'RIM_Y' | 'T
     uRimY: { value: RIM_Y },
     uHang: { value: new Vector4(HANG.wind, HANG.lag, HANG.turn, HANG.max) },
     uFlutter: { value: new Vector2(FLUTTER.reach, FLUTTER.speed) },
+    uLean: { value: new Vector4(LEAN.wind, LEAN.lag, LEAN.turn, LEAN.max) },
+    uGlass: { value: new Vector4(CRYSTAL_RADIUS, CRYSTAL_TAPER.from, CRYSTAL_TAPER.over, CRYSTAL_TAPER.least) },
   }
+
+  const petalFlutter = { value: new Vector2(PETAL_FLUTTER.reach, PETAL_FLUTTER.speed) }
 
   // Thin surfaces: the back face takes a shade of its own, and light from
   // behind comes through a little, the way a petal glows against the sun.
   // Both as uniforms, so materials with different values share one program.
-  const thin = (material: MeshStandardMaterial, back: number, glow: number, swaying = false) => hooked(material, swaying ? 'thin-sway' : 'thin', (shader) => {
+  // One that moves with the air says how its free end flutters.
+  const thin = (material: MeshStandardMaterial, back: number, glow: number, flutter?: { value: Vector2 }) => hooked(material, flutter ? 'thin-sway' : 'thin', (shader) => {
     shader.uniforms.uBack = { value: back }
     shader.uniforms.uGlow = { value: glow }
     shader.uniforms.uKeyView = keyView
 
     patch(shader, THIN)
 
-    if (swaying) {
-      Object.assign(shader.uniforms, sway)
+    if (flutter) {
+      Object.assign(shader.uniforms, sway, { uFlutter: flutter })
       patch(shader, SWAY)
     }
   })
@@ -247,9 +257,13 @@ export function createMaterials(island: Pick<Island, 'CROWN_BASE' | 'RIM_Y' | 'T
     side: DoubleSide,
   }
 
-  const petal = thin(new MeshStandardMaterial({ ...cutout, roughness: 0.6, bumpScale: PETAL_BUMP }), PETAL_UNDERSIDE, PETAL_GLOW)
-  const centre = thin(new MeshStandardMaterial({ ...cutout, roughness: 0.75, bumpScale: PETAL_BUMP }), 0.8, 0)
-  const leaf = thin(new MeshStandardMaterial({ ...cutout, color: tints.leaf, roughness: 0.5, bumpScale: PETAL_BUMP }), LEAF_UNDERSIDE, LEAF_GLOW, true)
+  const petal = thin(new MeshStandardMaterial({ ...cutout, roughness: 0.6, bumpScale: PETAL_BUMP }), PETAL_UNDERSIDE, PETAL_GLOW, petalFlutter)
+  const centre = thin(new MeshStandardMaterial({ ...cutout, roughness: 0.75, bumpScale: PETAL_BUMP }), 0.8, 0, petalFlutter)
+  const leaf = thin(new MeshStandardMaterial({ ...cutout, color: tints.leaf, roughness: 0.5, bumpScale: PETAL_BUMP }), LEAF_UNDERSIDE, LEAF_GLOW, sway.uFlutter)
+
+  // The loose petals drift in the rig's space, out in the air round the
+  // island, so they take none of what moves the growth on it
+  const drift = thin(new MeshStandardMaterial({ ...cutout, roughness: 0.6, bumpScale: PETAL_BUMP }), PETAL_UNDERSIDE, PETAL_GLOW)
   const stem = hooked(new MeshStandardMaterial({ color: tints.stem, roughness: 0.6 }), 'stem', (shader) => {
     Object.assign(shader.uniforms, sway)
     patch(shader, SWAY)
@@ -358,7 +372,7 @@ export function createMaterials(island: Pick<Island, 'CROWN_BASE' | 'RIM_Y' | 'T
     depthWrite: false,
   })
 
-  const all = [glass, fracture, root, petal, centre, leaf, stem, grass, rock, cap, mushroomStem, ...Object.values(garden), motes]
+  const all = [glass, fracture, root, petal, drift, centre, leaf, stem, grass, rock, cap, mushroomStem, ...Object.values(garden), motes]
 
   return {
     keyView,
@@ -367,6 +381,7 @@ export function createMaterials(island: Pick<Island, 'CROWN_BASE' | 'RIM_Y' | 'T
     fracture,
     root,
     petal,
+    drift,
     centre,
     leaf,
     stem,
@@ -406,6 +421,7 @@ export function dressMaterials(materials: Materials, textures: Textures, rendere
   }
 
   lay(materials.petal, textures.petals)
+  lay(materials.drift, textures.petals)
   lay(materials.leaf, textures.leaves)
   lay(materials.centre, textures.centres)
 
