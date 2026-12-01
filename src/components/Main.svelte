@@ -184,6 +184,13 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+
+    /* Nothing a page draws past the side of the screen gets to widen the
+       document. Hivecom's satellites orbit out past the edge of a phone, and
+       the rule on body alone did not stop iPhone Safari panning over to
+       them. Clip, not hidden: hidden would make this a scroll box, and
+       sticky layers inside would stick to it. */
+    overflow-x: clip;
   }
 
   .scene {
@@ -262,9 +269,16 @@
     position: relative;
     z-index: 5;
     width: 100%;
-    min-height: 100svh;
     display: flex;
     flex-direction: column;
+
+    /* As tall as the screen gets, with the title and links kept to the part
+       a phone's toolbar leaves showing. Where the toolbar floats over the
+       page as glass, iPhone Safari for one, a hero that stopped at the small
+       viewport let the article start underneath it and show through. The
+       two heights are the same on a desktop, so nothing moves there. */
+    min-height: 100lvh;
+    padding-bottom: calc(100lvh - 100svh);
   }
 
   .hero-stage {
