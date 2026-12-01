@@ -10,9 +10,9 @@
   /**
    * The Default workspace shot cut along the dock's own seams, the way the
    * rox.music landing page does it: the bar and search, the art column, the
-   * playlist and the playback stack. Seams are in the 1416x876 original, which
-   * the vendored 1024 shot is a straight downscale of, so they hold as
-   * percentages. A reshoot at another layout needs these measured again.
+   * playlist and the playback stack. Seams are in the 1416x876 original, and
+   * both vendored shots keep its aspect, so they hold as percentages. A
+   * reshoot at another layout needs these measured again.
    */
   const SHOT = { width: 1416, height: 876 }
   const SEAM = { column: 596, search: 71, playback: 595 }
@@ -84,6 +84,9 @@
   const OPEN_MS = 1500
   const ARRIVE_BY = 2500
 
+  // Has to match the query on .whole below, or the wait is on the wrong file
+  const SHARP = '(min-width: 48rem) and (min-resolution: 1.5dppx), (min-width: 100rem)'
+
   onMount(() => {
     const shot = new Image()
     let done = 0
@@ -99,7 +102,9 @@
     const fallback = window.setTimeout(arrive, ARRIVE_BY)
 
     // The same file the pieces draw as their background
-    shot.src = `/img/rox/default-${theme.current}-1024.webp`
+    const size = window.matchMedia(SHARP).matches ? 2832 : 1416
+
+    shot.src = `/img/rox/default-${theme.current}-${size}.webp`
     Promise.all([shot.decode().catch(() => {}), arrived()]).then(arrive)
 
     return () => {
@@ -319,11 +324,23 @@
   .whole {
     position: absolute;
     display: block;
-    background: url('/img/rox/default-dark-1024.webp') 0 0 / 100% 100% no-repeat;
+    background: url('/img/rox/default-dark-1416.webp') 0 0 / 100% 100% no-repeat;
   }
 
   :global(:root.light) .whole {
-    background-image: url('/img/rox/default-light-1024.webp');
+    background-image: url('/img/rox/default-light-1416.webp');
+  }
+
+  // The original is 1416 wide, short of the stage on a dense or a very wide
+  // screen. Those get a 2x upscale of it (Real-ESRGAN, realesr-animevideov3).
+  @media (min-width: 48rem) and (min-resolution: 1.5dppx), (min-width: 100rem) {
+    .whole {
+      background-image: url('/img/rox/default-dark-2832.webp');
+    }
+
+    :global(:root.light) .whole {
+      background-image: url('/img/rox/default-light-2832.webp');
+    }
   }
 
   .caption {

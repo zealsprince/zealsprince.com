@@ -66,7 +66,7 @@
   <div class="plate-col">
     <figure class="shot">
       <div class="plate">
-        <img src={image} {alt} width="256" height="256" loading="lazy" decoding="async" />
+        <img src={image} {alt} width="1024" height="1024" loading="lazy" decoding="async" />
       </div>
       <figcaption class="lc-label caption">Specimen photo.</figcaption>
     </figure>
