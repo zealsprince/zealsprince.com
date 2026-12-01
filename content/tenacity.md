@@ -80,8 +80,8 @@ These are the people I built it with.
 {name: 'Aaron Lake', text: 'Infrastructure, operations and security. Most of the Terraform.'},
 {name: 'Ian Naughton', text: 'ETL, exports and the Azure cost pipeline.'},
 {name: 'Jokum Hermenau', text: 'The Cloud Custodian fork, the Jira integration and a lot of SQL.'},
-{name: 'Jason Yaeger', text: 'The business, and the FinOps knowledge the savings queries came from.'},
-{name: 'Nick Lumsden', text: 'The business and its operations.'}
+{name: 'Jason Yaeger', text: 'CEO, and the FinOps knowledge the savings queries came from.'},
+{name: 'Nick Lumsden', text: "Ran the company's operations."}
 ]}::
 
 My last commit there is from May 2023: a refactor, and a note for whoever opens the code next.
