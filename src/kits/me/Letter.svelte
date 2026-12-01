@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Cta from '$/components/Embeds/Cta.svelte'
   import { reveal } from '$/lib/client/reveal'
 
   interface Note {
@@ -10,11 +11,13 @@
 
   interface Props {
     notes?: Note[]
+    /** A button under the last paragraph, in line with the text */
+    cta?: { label: string, href: string }
     /** Body markdown, rendered by the loader */
     html?: string
   }
 
-  const { notes = [], html = '' }: Props = $props()
+  const { notes = [], cta, html = '' }: Props = $props()
 
   // Split on the server so every paragraph gets its own row, and a note can
   // sit level with the paragraph it belongs to
@@ -43,6 +46,14 @@
       {/if}
     </div>
   {/each}
+
+  {#if cta}
+    <div class="row">
+      <div class="text sign-off">
+        <Cta actions={[cta]} />
+      </div>
+    </div>
+  {/if}
 </section>
 
 <style lang="scss">
@@ -68,6 +79,10 @@
     :global(p) {
       margin: 0 0 var(--space-sm);
     }
+  }
+
+  .sign-off :global(.cta) {
+    margin-block: var(--space-xs) 0;
   }
 
   // The opening paragraph is set big

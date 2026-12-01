@@ -15,6 +15,10 @@
   interface Studio {
     name: string
     note?: string
+    /** The studio's mark. Only its shape is used, printed in the page's ink. */
+    logo?: string
+    /** Width over height of the mark, so it holds its place before it loads */
+    ratio?: number
   }
 
   interface Props {
@@ -73,6 +77,15 @@
         <ul>
           {#each credits.studios as studio (studio.name)}
             <li>
+              {#if studio.logo}
+                <span
+                  class="mark"
+                  aria-hidden="true"
+                  style:--mark="url('{studio.logo}')"
+                  style:aspect-ratio={studio.ratio}
+                ></span>
+              {/if}
+
               <strong>{studio.name}</strong>
               {#if studio.note}
                 <em>{studio.note}</em>
@@ -213,7 +226,8 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: var(--space-2xs) var(--space-xl);
+      align-items: flex-end;
+      gap: var(--space-md) var(--space-xl);
       margin: 0;
       padding: 0;
       list-style: none;
@@ -222,11 +236,12 @@
     li {
       display: flex;
       flex-direction: column;
+      align-items: center;
       margin: 0;
     }
 
     strong {
-      font-size: 1.5rem;
+      font-size: 1.15rem;
       font-weight: 450;
       color: var(--color-primary);
     }
@@ -238,8 +253,20 @@
     }
   }
 
+  // A mark is a mask over the page's ink, so three studios' colours don't
+  // land on the sheet. Each fits one box, a wide wordmark and a tall badge
+  // alike.
+  .mark {
+    display: block;
+    height: 4.5rem;
+    max-width: 11rem;
+    margin-bottom: var(--space-xs);
+    background: var(--color-primary);
+    mask: var(--mark) center / contain no-repeat;
+  }
+
   .credits-heading {
-    margin: 0 0 var(--space-xs);
+    margin: 0 0 var(--space-md);
     font-size: 0.78rem;
     font-weight: 600;
     letter-spacing: 0.14em;
