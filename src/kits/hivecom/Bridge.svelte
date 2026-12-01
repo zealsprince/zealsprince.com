@@ -453,11 +453,26 @@
     }
   }
 
+  // On a phone the four clients stack, so the bridge becomes a rail down
+  // their left side: the hub at its head, and a tap off it to each client
   @media (max-width: vars.$breakpoint-md) {
     .board {
+      --rail: 0.6rem;
+      --inset: 1.5rem;
+      --tap: 1.35rem;
+
       grid-template-columns: 1fr;
       gap: var(--space-sm);
-      padding-top: 2.6rem;
+      padding: 3.1rem 0 0 var(--inset);
+
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: var(--rail);
+        border-left: 1px solid var(--hc-line);
+      }
     }
 
     .wires {
@@ -465,8 +480,35 @@
     }
 
     .hub {
-      top: 0;
-      translate: -50% 0;
+      top: 0.6rem;
+      left: 0;
+      translate: none;
+      z-index: 1;
+    }
+
+    .pane::before {
+      content: '';
+      position: absolute;
+      top: var(--tap);
+      right: 100%;
+      width: calc(var(--inset) - var(--rail));
+      border-top: 1px solid var(--hc-line);
+      transition: border-color 0.2s ease;
+    }
+
+    .pane.hot::before {
+      border-color: var(--color-link);
+    }
+
+    // The rail stops at the last tap
+    .pane:last-of-type::after {
+      content: '';
+      position: absolute;
+      top: calc(var(--tap) + 1px);
+      bottom: -1px;
+      left: calc(var(--rail) - var(--inset) - 2px);
+      width: 3px;
+      background: var(--color-background);
     }
 
     .pane {

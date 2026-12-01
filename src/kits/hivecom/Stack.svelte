@@ -24,6 +24,7 @@
   type NodeKey = keyof typeof NODES
 
   const H = 58
+  const DRAWING_WIDTH = 1100
 
   // Curved where a straight line would run through another box
   const EDGES: Record<string, { d: string }> = {
@@ -116,6 +117,21 @@
   }
 
   let root: HTMLElement | undefined = $state()
+  let map: HTMLElement | undefined = $state()
+
+  // On a phone the drawing is wider than its box and scrolls sideways. It
+  // follows the step, so the boxes being talked about are the ones in view.
+  $effect(() => {
+    const keys = step.nodes
+
+    if (!map || map.scrollWidth <= map.clientWidth)
+      return
+
+    const centre = keys.reduce((sum, key) => sum + NODES[key].x, 0) / keys.length
+    const left = (centre / DRAWING_WIDTH) * map.scrollWidth - map.clientWidth / 2
+
+    map.scrollTo({ left, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+  })
 
   // Walks the flows on its own while in view, until someone takes over
   onMount(() => {
@@ -162,8 +178,8 @@
     {/each}
   </div>
 
-  <div class="map">
-    <svg viewBox="0 0 1100 470" role="img" aria-label="hivecom.net architecture: the browser, GitHub Pages and Actions, Supabase auth, Postgres and edge functions, the Ergo IRC server and its auth bridge, and Google Calendar, Discord and Steam">
+  <div class="map" bind:this={map}>
+    <svg viewBox="0 0 {DRAWING_WIDTH} 470" role="img" aria-label="hivecom.net architecture: the browser, GitHub Pages and Actions, Supabase auth, Postgres and edge functions, the Ergo IRC server and its auth bridge, and Google Calendar, Discord and Steam">
       <defs>
         <marker id="hc-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0,0 L8,4 L0,8 z" />
@@ -213,6 +229,13 @@
     flex-wrap: wrap;
     gap: 0.35rem;
     margin-bottom: var(--space-sm);
+
+    // Two even columns on a phone, where four buttons of four widths wrap
+    // into a ragged block
+    @media (max-width: vars.$breakpoint-md) {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
 
     button {
       padding: 0.4rem 0.8rem;
