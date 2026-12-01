@@ -81,5 +81,5 @@ These are the people I built it with.
 {name: 'Ian Naughton', text: 'ETL, exports and the Azure cost pipeline.'},
 {name: 'Jokum Hermenau', text: 'The Cloud Custodian fork, the Jira integration and a lot of SQL.'},
 {name: 'Jason Yaeger', text: 'CEO, and the FinOps knowledge the savings queries came from.'},
-{name: 'Nick Lumsden', text: 'CTO.'}
+{name: 'Nick Lumsden', text: "CTO, and the one who ran the company's operations."}
 ]}::
