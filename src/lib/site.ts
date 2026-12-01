@@ -1,4 +1,4 @@
-import type { Frontmatter } from '$types/Content'
+import type { Frontmatter, RawLink } from '$types/Content'
 
 // Canonical origin. Used to build absolute URLs for canonical links, Open Graph
 // and the sitemap, all of which reject relative paths.
@@ -22,24 +22,32 @@ export const SITE_AUTHOR_JOB_TITLE = 'Software Engineer and Architect'
 export const SITE_TWITTER = '@zealsprince'
 
 /**
- * Profiles for the person behind the site, used as schema.org `sameAs`.
- *
- * Deliberately a list here rather than something derived from page links. The
- * Person entity has to stay the same no matter which page a crawler lands on,
- * and project pages will link to repos and store pages that are emphatically
- * not Andrew. It costs a small duplication of URLs that also appear in content
- * frontmatter, which is the cheaper mistake.
+ * Where to find the person behind the site. The footer lists these on every
+ * page, whatever links the page carries in its own frontmatter.
  */
-export const SITE_PROFILES = [
-  'https://github.com/zealsprince',
-  'https://www.linkedin.com/in/zealsprince/',
-  'https://twitter.com/zealsprince',
-  'https://www.instagram.com/zealsprince/',
-  'https://www.artstation.com/zealsprince',
-  'https://www.deviantart.com/zealsprince',
-  'https://steamcommunity.com/id/zealsprince',
-  'https://500px.com/p/zealsprince',
+export const SITE_LINKS: RawLink[] = [
+  { name: 'Email', icon: 'email', url: 'mailto:andrew@zealsprince.com' },
+  { name: 'GitHub', icon: 'github', url: 'https://github.com/zealsprince' },
+  { name: 'LinkedIn', icon: 'linkedin', url: 'https://www.linkedin.com/in/zealsprince/' },
+  { name: 'X', icon: 'x', url: 'https://twitter.com/zealsprince' },
+  { name: 'Instagram', icon: 'instagram', url: 'https://www.instagram.com/zealsprince/' },
+  { name: 'ArtStation', icon: 'artstation', url: 'https://www.artstation.com/zealsprince' },
+  { name: 'DeviantArt', icon: 'deviantart', url: 'https://www.deviantart.com/zealsprince' },
+  { name: 'Steam', icon: 'steam', url: 'https://steamcommunity.com/id/zealsprince' },
+  { name: '500px', icon: '500px', url: 'https://500px.com/p/zealsprince' },
 ]
+
+/**
+ * The same profiles as schema.org `sameAs`.
+ *
+ * Built from the site's own list and never from a page's links. The Person
+ * entity has to stay the same no matter which page a crawler lands on, and
+ * project pages link to repos and store pages that are emphatically not
+ * Andrew.
+ */
+export const SITE_PROFILES = SITE_LINKS
+  .map(link => link.url)
+  .filter(url => url.startsWith('https://'))
 
 /**
  * gray-matter turns an unquoted `date:` into a Date and leaves a quoted one a

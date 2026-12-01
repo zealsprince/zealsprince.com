@@ -170,7 +170,7 @@
         {/if}
       </article>
 
-      <Footer links={data.links} />
+      <Footer />
     </div>
   </main>
 {/if}

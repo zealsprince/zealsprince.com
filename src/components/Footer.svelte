@@ -1,19 +1,11 @@
 <script lang="ts">
-  import type { RawLink } from '$types/Content'
-  import { SITE_AUTHOR, SITE_NAME } from '$/lib/site'
+  import { SITE_AUTHOR, SITE_LINKS, SITE_NAME } from '$/lib/site'
   import Links from './Links.svelte'
-
-  interface Props {
-    links?: RawLink[]
-  }
-
-  const { links = [] }: Props = $props()
 </script>
 
 <!--
-  The page used to simply stop after the last paragraph. The links appear twice
-  on purpose: once under the hero for anyone who never scrolls, and again here
-  for anyone who read to the end and is deciding where to go next.
+  The same on every page. A page's own links sit under its hero, and by the
+  end of it the question is where to find me, which has one answer.
 
   No year. A bare year is not a copyright notice, it is just a date sitting
   there, and the page already carries a real one in its metadata.
@@ -26,9 +18,7 @@
       <span class="meta">{SITE_AUTHOR}</span>
     </p>
 
-    {#if links.length > 0}
-      <Links {links} inline />
-    {/if}
+    <Links links={SITE_LINKS} inline labelled />
   </div>
 </footer>
 
@@ -47,7 +37,12 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-md);
+    gap: var(--space-sm) var(--space-lg);
+  }
+
+  // The links wrap onto a second line before they crowd the name
+  .inner :global(.social-links) {
+    justify-content: flex-end;
   }
 
   .brand {
@@ -76,6 +71,10 @@
       flex-direction: column;
       align-items: flex-start;
       gap: var(--space-sm);
+    }
+
+    .inner :global(.social-links) {
+      justify-content: flex-start;
     }
   }
 </style>

@@ -26,9 +26,11 @@
     links?: RawLink[]
     /** Lay out in flow instead of floating over the hero. */
     inline?: boolean
+    /** Write each link's name next to its icon */
+    labelled?: boolean
   }
 
-  const { links = [], inline = false }: Props = $props()
+  const { links = [], inline = false, labelled = false }: Props = $props()
 
   interface ProcessedLink {
     href: string
@@ -87,17 +89,21 @@
 </script>
 
 {#if processedLinks.length > 0}
-  <div class="social-links" class:inline>
+  <div class="social-links" class:inline class:labelled>
     {#each processedLinks as link (link.href)}
       <a
         href={link.href}
         target="_blank"
         rel="noopener"
-        aria-label={link.label}
+        aria-label={labelled ? undefined : link.label}
       >
         {#if link.iconComponent}
           {@const IconComponent = link.iconComponent}
-          <IconComponent size={16} title={link.label} />
+          <IconComponent size={16} title={link.label} aria-hidden={labelled ? 'true' : undefined} />
+        {/if}
+
+        {#if labelled}
+          <span>{link.label}</span>
         {/if}
       </a>
     {/each}
@@ -136,6 +142,17 @@
       opacity: 1;
     }
   }
+
+  .social-links.labelled {
+    gap: var(--space-xs) var(--space-md);
+
+    a {
+      gap: 0.45rem;
+      border-radius: 0;
+      font-size: 0.8rem;
+    }
+  }
+
   .social-links a {
     color: var(--color-primary);
     opacity: 0.8;
