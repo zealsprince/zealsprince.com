@@ -6,12 +6,13 @@ import type { Post } from './post/composer'
 import type { Meshes, Parts } from './specimen'
 import { tone } from '$/kits/me/accent.svelte'
 import { Color } from 'three'
+import { tuneLenses } from './backdrop'
 import { untoneMap } from './colour'
 import { backdrop as backdropDials, byTheme, crystal, lights, tints } from './controls.svelte'
 import { GLOW_COUNT, GLOW_TONES, MOTE, PETAL_TONES } from './dials'
 import { tuneGlints } from './geometry/glints'
 import { tuneBloom } from './post/composer'
-import { tuneGlass } from './post/glass'
+import { tuneGrade } from './post/grade'
 import { tunePrint } from './post/print'
 
 // What the theme resolves to, read by the frame loop
@@ -88,6 +89,8 @@ export function applyTheme(mode: Theme, palette: Palette, highlight: string, pai
   backdrop.material.uniforms.uBase.value.copy(background)
   look.hues.forEach((h, i) => backdrop.material.uniforms.uHues.value[i].copy(untoneMap(h)).multiplyScalar(byTheme(mode, backdropDials.depthLight, backdropDials.depthDark)))
 
+  tuneLenses(backdrop, mode, backdrop.material.uniforms.uHues.value[0])
+
   if (post)
     tunePost(post, look, palette)
 
@@ -95,7 +98,7 @@ export function applyTheme(mode: Theme, palette: Palette, highlight: string, pai
 }
 
 export function tunePost(post: Post, look: Look, palette: Palette) {
-  tuneGlass(post.glass, look.mode)
+  tuneGrade(post.grade, look.mode)
   tunePrint(post.print, look.mode, palette.background)
   tuneBloom(post.bloom, look.mode, look.background)
 }

@@ -79,7 +79,6 @@ export function createFrame(context: Context) {
   let veilFade = 1
 
   const LANTERN_AT = new Vector3()
-  const clearAt = new Vector3()
 
   let yaw = 0.6
   let pitch = 0
@@ -152,7 +151,7 @@ export function createFrame(context: Context) {
 
     const { width, height } = size()
     const post = getPost()
-    const glassPass = post?.glass
+    const gradePass = post?.grade
     const printPass = post?.print
 
     // ── Behind the article ──
@@ -168,12 +167,13 @@ export function createFrame(context: Context) {
     backdropMaterial.uniforms.uAspect.value = width / height
     backdropMaterial.uniforms.uAmount.value = lerp(byTheme(look.mode, backdropDials.amountLight, backdropDials.amountDark), byTheme(look.mode, backdropDials.scrollAmountLight, backdropDials.scrollAmountDark), progress)
     backdropMaterial.uniforms.uSpread.value = lerp(1, backdropDials.scrollSpread, progress)
+    backdropMaterial.uniforms.uGlass.value = lerp(1, glassDials.scrollKeep, progress)
 
     if (printPass)
       printPass.uniforms.uKeep.value = lerp(byTheme(look.mode, printDials.keepLight, printDials.keepDark), byTheme(look.mode, backdropDials.scrollKeepLight, backdropDials.scrollKeepDark), progress)
 
     // With the specimen out of view it is hidden outright, which also skips
-    // the transmission pass, and only the backdrop, glass and print draw,
+    // the transmission pass, and only the backdrop, grade and print draw,
     // at a low rate
     rig.visible = isShown() && !away
 
@@ -195,9 +195,11 @@ export function createFrame(context: Context) {
 
       sinceBackdrop = 0
 
-      if (glassPass) {
-        glassPass.uniforms.uTime.value = time * glassDials.speed
-        glassPass.uniforms.uAspect.value = width / height
+      backdropMaterial.uniforms.uLensTime.value = time * glassDials.speed
+
+      if (gradePass) {
+        gradePass.uniforms.uTime.value = time * glassDials.speed
+        gradePass.uniforms.uAspect.value = width / height
       }
 
       invalidate()
@@ -303,15 +305,11 @@ export function createFrame(context: Context) {
       printPass.uniforms.uResolution.value.copy(drawingBuffer)
     }
 
-    if (glassPass) {
-      glassPass.uniforms.uTime.value = time * glassDials.speed
-      glassPass.uniforms.uAspect.value = width / height
+    backdropMaterial.uniforms.uLensTime.value = time * glassDials.speed
 
-      // Where the specimen is in the pass's units: x across in view heights,
-      // y up, both from the middle of the view
-      clearAt.copy(rig.position).project(camera)
-      glassPass.uniforms.uClear.value.set(clearAt.x * 0.5 * (width / height), clearAt.y * 0.5)
-      glassPass.uniforms.uClearRadius.value = (Math.max(stage.compositionHeight, stage.compositionWidth) * 0.5 * fit * glassDials.clearScale) / (perPixel * height)
+    if (gradePass) {
+      gradePass.uniforms.uTime.value = time * glassDials.speed
+      gradePass.uniforms.uAspect.value = width / height
     }
 
     // The lamp lives outside the rig so the light count never changes when

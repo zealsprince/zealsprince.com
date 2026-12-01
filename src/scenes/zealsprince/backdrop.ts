@@ -1,11 +1,14 @@
+import type { Theme } from '$/lib/palettes'
 import { Color, Mesh, PlaneGeometry, ShaderMaterial } from 'three'
+import { byTheme, glass } from './controls.svelte'
 import { GLOW_COUNT } from './dials'
 import backdropFrag from './shaders/backdrop.frag.glsl'
 import backdropVert from './shaders/backdrop.vert.glsl'
 
-// One triangle pair pinned to the far plane. Opaque, so the crystal's
-// refraction pass sees it and bends it. The veil is the same backdrop drawn
-// over everything, fading off the specimen once its shaders are ready.
+// One triangle pair pinned to the far plane: the washes of colour, and the
+// glass lenses drifting in front of them. Opaque, so the crystal's refraction
+// pass sees it and bends it. The veil is the same backdrop drawn over
+// everything, fading off the specimen once its shaders are ready.
 export function createBackdrop() {
   const material = new ShaderMaterial({
     uniforms: {
@@ -15,6 +18,16 @@ export function createBackdrop() {
       uSpread: { value: 1 },
       uBase: { value: new Color() },
       uHues: { value: Array.from({ length: GLOW_COUNT }, () => new Color()) },
+      uLensTime: { value: 0 },
+      uLayout: { value: 1 },
+      uGlass: { value: 1 },
+      uLens: { value: 0 },
+      uMaxBend: { value: 0 },
+      uFringe: { value: 0 },
+      uRim: { value: 0 },
+      uBody: { value: 0 },
+      uEdge: { value: new Color() },
+      uInvert: { value: 0 },
     },
     defines: { HUES: GLOW_COUNT },
     vertexShader: backdropVert,
@@ -55,3 +68,19 @@ export function createBackdrop() {
 }
 
 export type Backdrop = ReturnType<typeof createBackdrop>
+
+// The lenses, from the controls. `light` is the brightest of the visit's
+// hues as the backdrop holds it, which is what the glass catches on a dark
+// page. On cream it darkens instead and adds nothing.
+export function tuneLenses(backdrop: Backdrop, mode: Theme, light: Color) {
+  const uniforms = backdrop.material.uniforms
+
+  uniforms.uLens.value = glass.lens
+  uniforms.uMaxBend.value = glass.maxBend
+  uniforms.uFringe.value = glass.fringe
+  uniforms.uLayout.value = glass.layoutAspect
+  uniforms.uRim.value = byTheme(mode, glass.rimLight, glass.rimDark)
+  uniforms.uBody.value = byTheme(mode, glass.bodyLight, glass.bodyDark)
+  uniforms.uInvert.value = mode === 'light' ? 1 : 0
+  uniforms.uEdge.value.copy(light).multiplyScalar(mode === 'light' ? 0 : glass.edge)
+}

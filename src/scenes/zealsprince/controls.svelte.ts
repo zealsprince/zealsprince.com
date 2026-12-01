@@ -214,27 +214,34 @@ class Backdrop extends StaticState {
 }
 
 // ── Glass ──
+// The lenses drifting in the backdrop, behind the island
 class Glass extends StaticState {
-  /** How strongly the liquid glass lenses bend what is behind them @min 0 @max 0.3 @step 0.001 */
-  lens = $state(0.05)
+  /** How strongly the lenses bend the backdrop under them @min 0 @max 0.5 @step 0.001 */
+  lens = $state(0.1)
 
-  /** No pixel is dragged further than this, in UV @min 0 @max 0.2 @step 0.001 */
-  maxBend = $state(0.032)
+  /** No spot is dragged further than this, in view heights @min 0 @max 0.3 @step 0.001 */
+  maxBend = $state(0.06)
 
   /** How far the colours split at a lens edge @min 0 @max 1 @step 0.01 */
-  fringe = $state(0.12)
+  fringe = $state(0.22)
 
-  /** How much the rim brightens what is under it, cream page @min 0 @max 3 @step 0.01 */
-  rimLight = $state(0.25)
+  /** How much the rim darkens what is under it, cream page @min 0 @max 3 @step 0.01 */
+  rimLight = $state(0.3)
 
   /** How much the rim brightens what is under it, dark page @min 0 @max 3 @step 0.01 */
-  rimDark = $state(1.1)
+  rimDark = $state(1.4)
 
-  /** The clear circle round the crystal, as a share of the composition @min 0 @max 2 @step 0.01 */
-  clearScale = $state(0.5)
+  /** How much the body of a lens darkens the page, cream page @min 0 @max 1 @step 0.01 */
+  bodyLight = $state(0.03)
 
-  /** The ramp from clear back to full glass, in view heights @min 0 @max 2 @step 0.01 */
-  clearBand = $state(0.4)
+  /** How much the body of a lens lifts the page, dark page @min 0 @max 1 @step 0.01 */
+  bodyDark = $state(0.05)
+
+  /** How much of the visit's colour the glass catches on a dark page @min 0 @max 1 @step 0.01 */
+  edge = $state(0.06)
+
+  /** Behind the article, how much of the glass is left @min 0 @max 1 @step 0.01 */
+  scrollKeep = $state(0.45)
 
   /** The screen width the lens layout was drawn for @min 0.5 @max 3 @step 0.01 */
   layoutAspect = $state(1.6)

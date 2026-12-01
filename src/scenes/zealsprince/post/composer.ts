@@ -8,21 +8,21 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { bloom as bloomDials, byTheme } from '../controls.svelte'
 import { MSAA_SAMPLES } from '../dials'
-import { glassShader } from './glass'
+import { gradeShader } from './grade'
 import { printShader } from './print'
 
-// The frame goes scene, bloom, glass, AgX in OutputPass, then the print.
+// The frame goes scene, bloom, flare and grade, AgX in OutputPass, then the print.
 // Transmission still works: RenderPass is a plain render into the target.
 export function createComposer(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera) {
   const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: Math.min(MSAA_SAMPLES, renderer.capabilities.maxSamples) })
   const composer = new EffectComposer(renderer, target)
   const bloom = new UnrealBloomPass(new Vector2(1, 1), 0, 0, 1)
-  const glass = new ShaderPass(glassShader)
+  const grade = new ShaderPass(gradeShader)
   const print = new ShaderPass(printShader)
 
   composer.addPass(new RenderPass(scene, camera))
   composer.addPass(bloom)
-  composer.addPass(glass)
+  composer.addPass(grade)
   composer.addPass(new OutputPass())
   composer.addPass(print)
 
@@ -44,11 +44,11 @@ export function createComposer(renderer: WebGLRenderer, scene: Scene, camera: Pe
   const dispose = () => {
     composer.dispose()
     bloom.dispose()
-    glass.dispose()
+    grade.dispose()
     print.dispose()
   }
 
-  return { composer, bloom, glass, print, render, dispose }
+  return { composer, bloom, grade, print, render, dispose }
 }
 
 export type Post = ReturnType<typeof createComposer>
