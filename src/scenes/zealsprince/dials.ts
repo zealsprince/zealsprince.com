@@ -155,6 +155,12 @@ export const GRASS_TURN = { amount: 0.45, max: 0.7 }
 // ripple, and the furthest it may swing from straight down, in radians
 export const HANG = { wind: 0.75, lag: 0.55, turn: 1, max: 1 }
 
+// How a head joins its stem, both in head sizes. The stem's last stretch runs
+// `NECK` straight in behind the head, and ends in a swelling this tall that
+// widens to this radius under the petals.
+export const NECK = 0.45
+export const RECEPTACLE = { height: 0.22, radius: 0.11 }
+
 // Every leaf's free end flutters: how far against its length, and how fast
 export const FLUTTER = { reach: 0.05, speed: 2.7 }
 

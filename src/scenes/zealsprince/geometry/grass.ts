@@ -2,7 +2,7 @@ import type { Crystal } from './crystal'
 import type { Flora } from './flora'
 import type { Island } from './island'
 import { lerp } from '$/lib/client/math'
-import { Euler, Float32BufferAttribute, InstancedBufferAttribute, InstancedBufferGeometry, Matrix4, Quaternion, Vector3 } from 'three'
+import { CylinderGeometry, Euler, Float32BufferAttribute, InstancedBufferAttribute, InstancedBufferGeometry, Matrix4, Quaternion, Vector3 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {
   BARE,
@@ -30,12 +30,15 @@ import {
 import { seeded } from '../random'
 import { UP, X_AXIS } from './space'
 
+// Half the width of a tiny flower's stalk, in rig units
+const TINY_STALK = 0.004
+
 // Every blade is an instance of one tapered strip. The shader bends its
 // spine as a quadratic curve from root to tip and blows it about, so the
 // CPU only decides where blades grow, how they lean and how dark they sit.
 export function buildGrass(island: Island, flora: Flora, crystals: Crystal[]) {
   const { rim, lip, surface, weather, boulder } = island
-  const { stemRoots, leafAt, petalsBySpecies, centresByTile } = flora
+  const { stemRoots, leafAt, receptacle, stems, petalsBySpecies, centresByTile } = flora
 
   const grassRand = seeded(SEED + 6)
   const sow = (min: number, max: number) => min + grassRand() * (max - min)
@@ -458,7 +461,18 @@ export function buildGrass(island: Island, flora: Flora, crystals: Crystal[]) {
       const colour = Math.floor(grassRand() * PETAL_TONES.length)
       const petals = 5
 
-      at.y = surface(at.x, at.z) + sow(0.03, 0.08)
+      const moss = surface(at.x, at.z)
+
+      at.y = moss + sow(0.03, 0.08)
+
+      // A hair of a stalk from the moss up to the head, and the swelling the
+      // head sits on. They were heads hanging in the grass with nothing
+      // under them.
+      const reach = at.y - moss + 0.02
+      const stalk = new CylinderGeometry(TINY_STALK, TINY_STALK, reach, 4, 1)
+
+      stems.push(stalk.translate(at.x, at.y - reach / 2, at.z))
+      stems.push(receptacle(at, facing, size, TINY_STALK))
 
       for (let k = 0; k < petals; k++) {
         const spin = new Quaternion().setFromAxisAngle(UP, (k / petals) * Math.PI * 2 + sow(-0.2, 0.2))

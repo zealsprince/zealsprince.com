@@ -2,13 +2,15 @@ import type { BufferGeometry, Vector3Tuple } from 'three'
 import type { Species } from '../dials'
 import type { Island } from './island'
 import { lerp } from '$/lib/client/math'
-import { CatmullRomCurve3, Matrix4, Quaternion, TubeGeometry, Vector3 } from 'three'
+import { CatmullRomCurve3, CylinderGeometry, Matrix4, Quaternion, TubeGeometry, Vector3 } from 'three'
 import {
   CENTRE_TILES,
   CRYSTAL_RADIUS,
   CRYSTAL_TAPER,
   LEAF_TILES,
+  NECK,
   PETAL_TONES,
+  RECEPTACLE,
   ROSETTE_LEAVES,
   SEED,
   SPECIES,
@@ -61,6 +63,21 @@ export function buildFlora(island: Island) {
     const taper = y > CRYSTAL_TAPER.from ? Math.max(CRYSTAL_TAPER.least, 1 - (y - CRYSTAL_TAPER.from) / CRYSTAL_TAPER.over) : 1
 
     return CRYSTAL_RADIUS * 1.18 * taper
+  }
+
+  // The swelling a head sits on: the stem widening into the base of the
+  // petals. A petal's photograph starts a little way out from the centre, so
+  // from the side or from behind there was air between the two. It goes in
+  // with the stems, so it moves as they do.
+  function receptacle(at: Vector3, facing: Vector3, size: number, thickness: number) {
+    const height = size * RECEPTACLE.height
+    const cup = new CylinderGeometry(size * RECEPTACLE.radius, thickness, height, 6, 1)
+
+    return cup.applyMatrix4(new Matrix4().compose(
+      at.clone().addScaledVector(facing, -height / 2),
+      new Quaternion().setFromUnitVectors(UP, facing),
+      new Vector3(1, 1, 1),
+    ))
   }
 
   function leafAt(point: Vector3, direction: Vector3, length: number, tile: number) {
@@ -147,11 +164,17 @@ export function buildFlora(island: Island) {
       points.push(new Vector3(Math.cos(angle) * radius, y, Math.sin(angle) * radius))
     }
 
+    // However far round the crystal it wound to get here, the stem comes in
+    // from behind the head, along the way the head faces. Without the neck it
+    // arrived from the side and met the head at a point.
+    points.push(at.clone().addScaledVector(facing, -head.size * NECK))
     points.push(at.clone().addScaledVector(facing, -0.02))
 
     const curve = new CatmullRomCurve3(points)
+    const thickness = grow(0.016, 0.024)
 
-    stems.push(new TubeGeometry(curve, 24, grow(0.016, 0.024), 4, false))
+    stems.push(new TubeGeometry(curve, 32, thickness, 4, false))
+    stems.push(receptacle(at, facing, head.size, thickness))
 
     // Leaves partway up, pointing away from the crystal, a different kind on
     // each stem
@@ -183,6 +206,7 @@ export function buildFlora(island: Island) {
     stems,
     stemRoots,
     leafAt,
+    receptacle,
   }
 }
 
