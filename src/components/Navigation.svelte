@@ -3,7 +3,7 @@
   import { pagePath } from '$/lib/site'
   import { goto } from '$app/navigation'
   import { page } from '$app/state'
-  import { Box, Rss, UserRound } from '@lucide/svelte'
+  import { Box, BriefcaseBusiness, Rss, UserRound } from '@lucide/svelte'
   import { onDestroy, onMount } from 'svelte'
   import { fade, fly } from 'svelte/transition'
 
@@ -18,6 +18,7 @@
 
   const SECTIONS = [
     { name: 'About', icon: UserRound },
+    { name: 'Work', icon: BriefcaseBusiness },
     { name: 'Projects', icon: Box },
     { name: 'Blog', icon: Rss },
   ] as const

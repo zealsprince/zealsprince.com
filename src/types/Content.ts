@@ -20,7 +20,7 @@ export interface GallerySection {
   items: GalleryItem[]
 }
 
-export type Category = 'About' | 'Projects' | 'Blog'
+export type Category = 'About' | 'Work' | 'Projects' | 'Blog'
 
 export interface Frontmatter {
   /** Document title, used verbatim. Falls back to `heading` plus the site name. */
