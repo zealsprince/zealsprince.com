@@ -7,3 +7,8 @@
 export function nextTask(): Promise<void> {
   return new Promise(resolve => setTimeout(resolve))
 }
+
+/** Resolves on the next animation frame, once whatever is waiting has been drawn */
+export function nextFrame(): Promise<void> {
+  return new Promise(resolve => requestAnimationFrame(() => resolve()))
+}

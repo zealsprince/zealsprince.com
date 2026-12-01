@@ -111,11 +111,21 @@ export function createFrame(context: Context) {
     ready = true
     lastSettled = ''
 
-    if (withVeil && !reduced)
+    if (withVeil && !reduced) {
       backdrop.veil.visible = true
-    else
+    }
+    else {
       veilFade = 0
+      backdrop.veil.visible = false
+    }
 
+    invalidate()
+  }
+
+  // The veil up and solid, with the specimen drawing behind it and nothing
+  // fading yet. For the frames in which it is let in piece by piece.
+  function cover() {
+    backdrop.veil.visible = true
     invalidate()
   }
 
@@ -366,5 +376,5 @@ export function createFrame(context: Context) {
     invalidate()
   }
 
-  return { step, reveal, rest }
+  return { step, reveal, cover, rest }
 }

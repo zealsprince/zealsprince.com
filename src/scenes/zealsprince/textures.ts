@@ -36,13 +36,17 @@ export function disposeTextures(textures: Textures) {
     texture?.dispose()
 }
 
+// The cube the room is rendered into, a side. The scene prints at a third
+// of the screen, so reflections never show more than this.
+const ENVIRONMENT_SIZE = 64
+
 // Transmission needs something to refract and facets need something to
 // reflect: a room built in code, no HDR to download. Rendering it into a
 // cube map is slow, so it is built after the first frame is up.
 export function buildEnvironment(renderer: WebGLRenderer, scene: Scene): Texture {
   const pmrem = new PMREMGenerator(renderer)
   const room = new RoomEnvironment()
-  const environment = pmrem.fromScene(room, 0.04).texture
+  const environment = pmrem.fromScene(room, 0.04, 0.1, 100, { size: ENVIRONMENT_SIZE }).texture
 
   scene.environment = environment
   room.dispose()

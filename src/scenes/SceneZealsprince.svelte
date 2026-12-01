@@ -1,13 +1,13 @@
 <script lang="ts">
   import type { SceneProps } from '$/types/Scene'
-  import type { Texture } from 'three'
+  import type { Mesh, Object3D, Points, Texture } from 'three'
   import type { Refs } from './zealsprince/frame'
   import type { Textures } from './zealsprince/materials'
   import type { Post } from './zealsprince/post/composer'
   import type { Parts } from './zealsprince/specimen'
   import { accent } from '$/kits/me/accent.svelte'
   import { prefersReducedMotion } from '$/lib/client/motion'
-  import { nextTask } from '$/lib/client/task'
+  import { nextFrame, nextTask } from '$/lib/client/task'
   import { theme } from '$/lib/client/theme.svelte'
   import { getPalette } from '$/lib/palettes'
   import { T, useTask, useThrelte } from '@threlte/core'
@@ -150,6 +150,9 @@
     })
   })
 
+  // Objects let in per frame while the specimen warms up behind the veil
+  const WARM_BATCH = 5
+
   async function prepare(textures: Promise<Textures>) {
     // Three heavy steps, with the thread handed back between them
     environment = buildEnvironment(renderer, scene)
@@ -200,6 +203,37 @@
 
         if (!alive)
           return
+
+        // The first frame that draws the specimen uploads every buffer it
+        // has, which is one long block. Behind the solid veil it is let in a
+        // few objects a frame instead. Under reduced motion there is no veil
+        // to do it behind.
+        if (!reduced && refs.rig) {
+          const drawn: Object3D[] = []
+
+          refs.rig.traverse((object) => {
+            if ((object as Mesh).isMesh || (object as Points).isPoints)
+              drawn.push(object)
+          })
+
+          for (const object of drawn)
+            object.visible = false
+
+          shown = true
+          step.cover()
+
+          for (let from = 0; from < drawn.length; from += WARM_BATCH) {
+            for (const object of drawn.slice(from, from + WARM_BATCH))
+              object.visible = true
+
+            invalidate()
+
+            await nextFrame()
+          }
+
+          if (!alive)
+            return
+        }
 
         shown = true
         step.reveal()
