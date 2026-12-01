@@ -1,15 +1,18 @@
 // Everything here is scoped to the Hivecom page. A kit stylesheet stays loaded
 // after you navigate away, so an unscoped rule would leak onto the next page.
 
-// One hex cell of the comb the article sits on, tiled. Stroke only, so the
-// panel colour underneath decides how loud it is.
-$comb-dark: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0 56 16.2v32.3L28 64.7 0 48.5V16.2zM28 64.7V97' fill='none' stroke='%23a7fc2f' stroke-opacity='0.045'/%3E%3C/svg%3E";
-$comb-light: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0 56 16.2v32.3L28 64.7 0 48.5V16.2zM28 64.7V97' fill='none' stroke='%234e6a28' stroke-opacity='0.07'/%3E%3C/svg%3E";
+// One hex cell of the comb, tiled behind a few of the blocks. Stroke only, so
+// the surface underneath decides how loud it is.
+$comb-dark: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0 56 16.2v32.3L28 64.7 0 48.5V16.2zM28 64.7V97' fill='none' stroke='%23a7fc2f' stroke-opacity='0.07'/%3E%3C/svg%3E";
+$comb-light: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0 56 16.2v32.3L28 64.7 0 48.5V16.2zM28 64.7V97' fill='none' stroke='%234e6a28' stroke-opacity='0.1'/%3E%3C/svg%3E";
 
 main[data-kit='hivecom'] {
   --hc-line: #2a2a2a;
-  --hc-panel: rgba(255, 255, 255, 0.025);
+  // Solid, so a tile covers the comb it sits on
+  --hc-panel: color-mix(in srgb, #ffffff 2.5%, var(--color-background));
   --hc-on-accent: #111111;
+  --hc-comb: url("#{$comb-dark}");
+  --cta-ink: var(--hc-on-accent);
 
   --heading-weight: 750;
   --heading-transform: none;
@@ -18,16 +21,34 @@ main[data-kit='hivecom'] {
   --border-radius: 2px;
   --measure: 66ch;
 
-  --content-surface: url("#{$comb-dark}") center top / 56px 97px, color-mix(in srgb, var(--color-background) 94%, transparent);
+  --content-surface: color-mix(in srgb, var(--color-background) 94%, transparent);
   --content-filter: blur(24px);
   --content-edge: 1px solid color-mix(in srgb, var(--color-link) 30%, transparent);
 }
 
 :root.light main[data-kit='hivecom'] {
   --hc-line: #cfcfcf;
-  --hc-panel: rgba(255, 255, 255, 0.55);
+  --hc-panel: color-mix(in srgb, #ffffff 55%, var(--color-background));
   --hc-on-accent: #ffffff;
-  --content-surface: url("#{$comb-light}") center top / 56px 97px, color-mix(in srgb, var(--color-background) 94%, transparent);
+  --hc-comb: url("#{$comb-light}");
+}
+
+// The comb sits behind the blocks that are about structure: what the
+// platform is made of, and what is being built next. It runs out to the page
+// gutter and fades before it gets there, so it has no edge.
+main[data-kit='hivecom'] .content-blocks > :is(.hc-cells, .hc-orbit) {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--space-xl)) calc(-1 * var(--gutter));
+    z-index: -1;
+    background: var(--hc-comb) center top / 56px 97px;
+    mask-image: radial-gradient(ellipse closest-side, #000 55%, transparent);
+    pointer-events: none;
+  }
 }
 
 // The stage's globe layer covers the whole hero, so the shell's title and
