@@ -13,22 +13,24 @@ export interface Clip {
   note?: string
 }
 
-// Oldest first, so the reel plays as a run from 2015 to 2020
+// The first four are picked to lead. The rest run oldest first, 2015 to 2020.
 export const REEL: Clip[] = [
+  { artist: 'meganeko', title: 'Velocity, from Nascens', year: 2018, image: `${IMG}/reel/u7pWEgNXJVE.webp`, video: 'u7pWEgNXJVE' },
+  { artist: 'Chantaro', title: 'Universe Radio', year: 2017, image: `${IMG}/chantaro.webp`, video: 'sfeLtBcedlk', note: 'A whole visualization suite for a radio show. Rendering it took almost a week' },
+  { artist: 'The Tech Thieves', title: 'What\'s Love (Dex Arson Remix)', year: 2018, image: `${IMG}/reel/m_CJvu9_M1c.webp`, video: 'm_CJvu9_M1c', note: 'Animation, lyrics and visualization, made in a day' },
+  { artist: 'meganeko', title: 'Monolith, from Eclipse', year: 2020, image: `${IMG}/reel/cfkyOUsctb0.webp`, video: 'cfkyOUsctb0' },
   { artist: 'meganeko', title: 'boy irl girl url', year: 2015, image: `${IMG}/meganeko.webp`, video: '_97Nw6Tqf24', note: 'Album visuals, done in After Effects CS6' },
   { artist: 'Bossfight', title: 'Elevatia', year: 2016, image: `${IMG}/reel/efJCOooHM2Q.webp`, video: 'efJCOooHM2Q', note: 'The first Bossfight visuals, right after their intro animation' },
   { artist: 'Sound Remedy', title: 'Leaving You', year: 2017, image: `${IMG}/reel/GSj7ucTImHk.webp`, video: 'GSj7ucTImHk' },
   { artist: 'Ephixa & Bossfight', title: 'Subside', year: 2017, image: `${IMG}/reel/m_jC6XxVm6s.webp`, video: 'm_jC6XxVm6s', note: 'Came out on Monstercat' },
   { artist: 'Bossfight', title: 'Nock Em', year: 2017, image: `${IMG}/reel/sYCvmJ_DnnA.webp`, video: 'sYCvmJ_DnnA', note: 'Over 11 million views' },
-  { artist: 'Chantaro', title: 'Universe Radio', year: 2017, image: `${IMG}/chantaro.webp`, video: 'sfeLtBcedlk', note: 'A whole visualization suite for a radio show. Rendering it took almost a week' },
+  { artist: 'TweakerRay', title: 'Zorin', year: 2017, image: `${IMG}/reel/RbcmOOt3MuU.webp`, video: 'RbcmOOt3MuU', note: 'Three days of work and a hundred hours of rendering' },
   { artist: 'zYnthetic', title: 'Killing Floor 2, Krampus Christmas Soundtrack', year: 2017, image: `${IMG}/reel/l1v6UEhyvuU.webp`, video: 'l1v6UEhyvuU', note: '1.3 million views, still my most viewed upload' },
   { artist: 'Bossfight', title: 'Work, teaser', year: 2018, image: `${IMG}/visuals.webp`, video: 'HAc7jcB_oIc' },
   { artist: 'Falcon Funk & Bossfight', title: 'Comeback', year: 2018, image: `${IMG}/reel/vvHtEzODBdM.webp`, video: 'vvHtEzODBdM', note: 'Monstercat\'s release runs this cover animation behind it' },
   { artist: 'Jan Dolanský', title: 'Endless Inside Soundtrack', year: 2018, image: `${IMG}/reel/aQbK5hmGPC8.webp`, video: 'aQbK5hmGPC8', note: 'Animated and rendered in Unity in two days' },
   { artist: 'Dex Arson & Incandescent', title: 'Of Light And Fire', year: 2018, image: `${IMG}/reel/oUr_DTDqy4g.webp`, video: 'oUr_DTDqy4g' },
   { artist: 'nanobii', title: 'Digital Heart', year: 2018, image: `${IMG}/reel/VzPO3KhYXQU.webp`, video: 'VzPO3KhYXQU' },
-  { artist: 'meganeko', title: 'Velocity, from Nascens', year: 2018, image: `${IMG}/reel/u7pWEgNXJVE.webp`, video: 'u7pWEgNXJVE' },
-  { artist: 'meganeko', title: 'Feral, from Eclipse', year: 2020, image: `${IMG}/reel/VBqk62Yskzo.webp`, video: 'VBqk62Yskzo' },
   { artist: 'meganeko', title: 'The Cyber Grind', year: 2020, image: `${IMG}/reel/e9EqU9y69vU.webp`, video: 'e9EqU9y69vU', note: 'Made with the visualization suite I built him. Past 22 million views' },
 ]
 
