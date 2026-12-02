@@ -1,5 +1,6 @@
 <script lang="ts">
   import { reveal } from '$/lib/client/reveal'
+  import { SKILL_ICONS } from '$/lib/data/skill-icons'
 
   interface Stage {
     /** The job this stage does, in a word */
@@ -15,6 +16,12 @@
   }
 
   const { stages }: Props = $props()
+
+  // A part finds its icon by its own name, "API Gateway" under apigateway.
+  // One with no icon is a plain chip.
+  function iconOf(part: string) {
+    return SKILL_ICONS[part.toLowerCase().replace(/[^a-z0-9]/g, '')]
+  }
 </script>
 
 <ol class="pipeline" data-width="wide" style:--count={stages.length} use:reveal>
@@ -27,7 +34,14 @@
       {#if stage.parts?.length}
         <ul class="parts">
           {#each stage.parts as part (part)}
-            <li>{part}</li>
+            {@const Icon = iconOf(part)}
+            <li>
+              {#if Icon}
+                <!-- A brand mark carries its own title, which would be read out before the name -->
+                <span class="icon" aria-hidden="true"><Icon size={12} /></span>
+              {/if}
+              {part}
+            </li>
           {/each}
         </ul>
       {/if}
@@ -158,6 +172,9 @@
     list-style: none;
 
     li {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
       margin: 0;
       padding: 0.15rem 0.5rem;
       border-radius: 999px;
@@ -165,6 +182,10 @@
       font-size: 0.72rem;
       font-weight: 600;
       color: var(--tn-dim);
+    }
+
+    .icon {
+      display: flex;
     }
   }
 

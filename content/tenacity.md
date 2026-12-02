@@ -22,8 +22,6 @@ The code is private and the product is offline, so this page is where it lives n
 
 CTRL was the first product and the larger of the two. It took an inventory of everything running in a customer's AWS and Azure accounts, scanned it against a set of security rules, and mapped the results onto compliance frameworks: NIST SP 800-53 and 800-171, NIST CSF, SOC 2, HIPAA, PCI, ISO 27001, GDPR and the CIS benchmarks. Billing sat beside all of that, with spend, forecasts and savings recommendations drawn from the same data.
 
-When I counted it with CLOC near the end, CTRL came to about 160,000 lines: 73k of front end, 74k of middleware and 12k of SQL.
-
 ::tenacity-tour{product: ctrl}::
 
 The screens come from my own board of the product. Account numbers, resource ids and addresses are covered.
@@ -75,11 +73,15 @@ Its headline number was the effective savings rate, one percentage for the retur
 These are the people I built it with.
 
 ::tenacity-team{people: [
-{name: 'Jan Dolanský', text: 'Front end, both apps. Most of the interface code is his.'},
-{name: 'Patrick Schaldenbrand', text: 'The data pipeline: Athena, the SQL under it, and a large share of the Lambdas and Terraform.'},
-{name: 'Aaron Lake', text: 'Infrastructure, operations and security. Most of the Terraform.'},
-{name: 'Ian Naughton', text: 'ETL, exports and the Azure cost pipeline.'},
-{name: 'Jokum Hermenau', text: 'The Cloud Custodian fork, the Jira integration and a lot of SQL.'},
-{name: 'Jason Yaeger', text: 'CEO, and the FinOps knowledge the savings queries came from.'},
-{name: 'Nick Lumsden', text: "CTO, and the one who ran the company's operations."}
+{name: 'Jan Dolanský', text: 'Front end, both apps. Most of the interface code is his.', linkedin: 'https://www.linkedin.com/in/jan-dolansky', site: 'https://dolansky.dev/'},
+{name: 'Patrick Schaldenbrand', text: 'The data pipeline: Athena, the SQL under it, and a large share of the Lambdas and Terraform.', linkedin: 'https://www.linkedin.com/in/patrick-schaldenbrand'},
+{name: 'Aaron Lake', text: 'Infrastructure, operations and security. Most of the Terraform.', linkedin: 'https://www.linkedin.com/in/aaron-lake'},
+{name: 'Ian Naughton', text: 'ETL, exports and the Azure cost pipeline.', linkedin: 'https://www.linkedin.com/in/ian-naughton-b1749682'},
+{name: 'Jokum Hermenau', text: 'The Cloud Custodian fork, the Jira integration and a lot of SQL.', linkedin: 'https://www.linkedin.com/in/jokum-hermenau'},
+{name: 'Irene Bratsis', text: 'Product Manager, working alongside me as the product matured after the seed round.', linkedin: 'https://www.linkedin.com/in/irenebratsis'},
+{name: 'Licheng Zhu', text: 'UI and UX of the product, brought in after the seed round.', linkedin: 'https://www.linkedin.com/in/lichengzhu'},
+{name: 'Jason Yaeger', text: 'CEO, and the FinOps knowledge the savings queries came from.', linkedin: 'https://www.linkedin.com/in/jasonyaeger'},
+{name: 'Nick Lumsden', text: "CTO, and the one who ran the company's operations.", linkedin: 'https://www.linkedin.com/in/nicklumsden'},
+{name: 'Steve LaChance', text: 'CMO, who joined later on.', linkedin: 'https://www.linkedin.com/in/stevenlachance'},
+{name: 'Rilee Smith', text: 'Communications and social media, under Steve.', linkedin: 'https://www.linkedin.com/in/rileejsmith'}
 ]}::

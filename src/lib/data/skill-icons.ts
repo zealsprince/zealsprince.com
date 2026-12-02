@@ -68,13 +68,22 @@ import {
 } from '@icons-pack/svelte-simple-icons'
 import {
   Code,
+  Container,
+  Cylinder,
   Database,
+  DatabaseZap,
   GitBranch,
+  KeyRound,
+  Layers,
   MessageSquare,
   Monitor,
   Palette,
+  ScanSearch,
   Server,
   Settings,
+  SquareFunction,
+  TableProperties,
+  Waypoints,
 } from '@lucide/svelte'
 
 /** Keyed by `Skill.icon`. A key with no brand mark gets a generic glyph. */
@@ -145,8 +154,19 @@ export const SKILL_ICONS: Record<string, Component<any>> = {
   openapi: SiOpenapiinitiative,
   websockets: MessageSquare,
   kafka: SiApachekafka,
-  sqs: Server,
   stripe: SiStripe,
+
+  // AWS services. The pack has no marks for them, so each gets a glyph for
+  // the job it does.
+  s3: Cylinder,
+  sqs: Layers,
+  lambda: SquareFunction,
+  athena: TableProperties,
+  apigateway: Waypoints,
+  cognito: KeyRound,
+  dynamodb: DatabaseZap,
+  ecs: Container,
+  cloudcustodian: ScanSearch,
 
   // Project Management
   trello: SiTrello,
