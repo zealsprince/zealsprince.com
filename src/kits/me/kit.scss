@@ -6,6 +6,7 @@ main[data-kit='me'] {
 
   // Ink for captions and notes, a step quieter than the body
   --me-pencil: #6e5a43;
+  --slideshow-muted: var(--me-pencil);
 
   --heading-weight: 420;
   --heading-transform: none;

@@ -1,6 +1,8 @@
 <script lang="ts">
+  import type { Slide } from '$types/Slide'
+  import Slideshow from '$/components/Slideshow.svelte'
   import { reveal } from '$/lib/client/reveal'
-  import { ChevronLeft, ChevronRight, Maximize2, X } from '@lucide/svelte'
+  import { ChevronLeft, ChevronRight, Maximize2 } from '@lucide/svelte'
   import Mark from './Mark.svelte'
   import { IMG, TOURS } from './screens'
 
@@ -20,9 +22,19 @@
   )
 
   let index = $state(0)
-  let dialog: HTMLDialogElement | undefined = $state()
+  let enlarged = $state(false)
 
   const current = $derived(shots[index])
+
+  const slides: Slide[] = $derived(shots.map(shot => ({
+    src: `${IMG}/${shot.image}-1800.webp`,
+    srcset: `${IMG}/${shot.image}-720.webp 720w, ${IMG}/${shot.image}-1800.webp 1800w`,
+    alt: `${tour.name}: ${shot.title}`,
+    title: shot.title,
+    note: shot.text,
+    width: 1800,
+    height: Math.round(1800 / shot.ratio),
+  })))
   const siblings = $derived(shots.filter(shot => shot.group === current.group))
 
   function jump(group: number) {
@@ -44,12 +56,6 @@
     event.preventDefault()
   }
 
-  // A click on the dialog itself is a click on its backdrop: everything
-  // visible inside it is a child
-  function dismiss(event: MouseEvent) {
-    if (event.target === dialog)
-      dialog?.close()
-  }
 </script>
 
 <section class="tour {tour.mark}" data-width="wide" use:reveal>
@@ -71,7 +77,7 @@
   <!-- The arrow keys page through the screens from here -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
   <div class="viewer" role="group" aria-label="{tour.name} screens" tabindex="0" onkeydown={keys}>
-    <button type="button" class="frame" onclick={() => dialog?.showModal()} aria-label="Enlarge {current.title}">
+    <button type="button" class="frame" onclick={() => (enlarged = true)} aria-label="Enlarge {current.title}">
       {#key current.image}
         <img
           src="{IMG}/{current.image}-1800.webp"
@@ -117,30 +123,7 @@
     {/each}
   </ul>
 
-  <!-- Escape already closes a modal dialog, the click is for the backdrop -->
-  <dialog bind:this={dialog} onclick={dismiss} onkeydown={keys} aria-label="{tour.name}: {current.title}">
-    <div class="sheet">
-      <div class="bar">
-        <p><strong>{current.title}</strong> {current.text}</p>
-        <span class="count">{index + 1} / {shots.length}</span>
-        <button type="button" onclick={() => step(-1)} aria-label="Previous screen"><ChevronLeft size={18} /></button>
-        <button type="button" onclick={() => step(1)} aria-label="Next screen"><ChevronRight size={18} /></button>
-        <button type="button" onclick={() => dialog?.close()} aria-label="Close"><X size={18} /></button>
-      </div>
-
-      <!-- Only fetched once the dialog is open, which is when it first lays out -->
-      <div class="full">
-        <img
-          src="{IMG}/{current.image}-1800.webp"
-          alt="{tour.name}: {current.title}"
-          width="1800"
-          height={Math.round(1800 / current.ratio)}
-          loading="lazy"
-          decoding="async"
-        />
-      </div>
-    </div>
-  </dialog>
+  <Slideshow {slides} bind:open={enlarged} bind:index label="{tour.name} screens" />
 </section>
 
 <style lang="scss">
@@ -347,8 +330,7 @@
     }
   }
 
-  .pager button,
-  .bar button {
+  .pager button {
     display: grid;
     place-items: center;
     width: 2.2rem;
@@ -429,83 +411,6 @@
     }
   }
 
-  // ── Enlarged ──
-  dialog {
-    width: 100vw;
-    max-width: none;
-    height: 100dvh;
-    max-height: none;
-    margin: 0;
-    padding: var(--space-sm);
-    border: 0;
-    background: none;
-    color: var(--color-text);
-
-    &::backdrop {
-      background: color-mix(in srgb, var(--color-background) 88%, transparent);
-      backdrop-filter: blur(14px);
-    }
-  }
-
-  .sheet {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2xs);
-    width: fit-content;
-    max-width: min(100%, 1800px);
-    max-height: 100%;
-    margin-inline: auto;
-  }
-
-  .bar {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2xs);
-
-    p {
-      flex: 1;
-      min-width: 0;
-      margin: 0;
-      font-size: 0.95rem;
-      line-height: 1.4;
-      text-align: left;
-      hyphens: manual;
-    }
-
-    strong {
-      margin-right: 0.4em;
-      color: var(--color-primary);
-    }
-
-    .count {
-      font-size: 0.85rem;
-      font-variant-numeric: tabular-nums;
-      color: var(--tn-dim);
-      white-space: nowrap;
-    }
-
-    button {
-      flex: 0 0 auto;
-      background: var(--tn-panel);
-    }
-  }
-
-  // A tall screen scrolls inside the sheet instead of shrinking to fit
-  .full {
-    min-height: 0;
-    border: 1px solid var(--tn-line);
-    border-radius: var(--border-radius);
-    overflow: auto;
-    background: var(--tn-well);
-
-    img {
-      display: block;
-      width: 100%;
-      height: auto;
-      margin: 0;
-    }
-  }
-
   @media (max-width: vars.$breakpoint-lg) {
     .viewer {
       grid-template-columns: minmax(0, 1fr);
@@ -534,20 +439,6 @@
       width: 5.5rem;
     }
 
-    dialog {
-      padding: var(--space-2xs);
-    }
-
-    // At the width of a phone a whole screen is too small to read, so it
-    // opens at twice that and pans
-    .full img {
-      width: 46rem;
-      max-width: none;
-    }
-
-    .bar p {
-      font-size: 0.85rem;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {

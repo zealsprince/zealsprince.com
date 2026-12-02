@@ -27,6 +27,15 @@ main[data-kit='tenacity'] {
   --tn-well: color-mix(in srgb, #000000 26%, var(--color-background));
   --cta-ink: #ffffff;
 
+  --slideshow-radius: var(--border-radius);
+  --slideshow-muted: var(--tn-dim);
+
+  // A whole screenshot at the width of a phone is too small to read, so it
+  // opens at twice that and pans
+  @media (max-width: 600px) {
+    --slideshow-pan: 46rem;
+  }
+
   --heading-weight: 700;
   --heading-transform: none;
   --heading-tracking: -0.02em;

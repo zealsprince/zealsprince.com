@@ -1,5 +1,7 @@
 <script lang="ts">
   import type { GallerySection } from '$types/Content'
+  import type { Slide } from '$types/Slide'
+  import Slideshow from '$/components/Slideshow.svelte'
   import { reveal } from '$/lib/client/reveal'
   import { page } from '$app/state'
   import { sizeOf } from './art'
@@ -48,18 +50,26 @@
   const pair = $derived(leads.map(name => pieces.find(piece => piece.title === name)).filter(piece => !!piece))
   const rest = $derived(pieces.filter(piece => !pair.includes(piece)))
 
-  let viewer: HTMLDialogElement | undefined = $state()
-  let open: Piece | null = $state(null)
+  // The slideshow steps through them in the order they hang
+  const shown = $derived([...pair, ...rest])
+
+  const slides: Slide[] = $derived(shown.map(piece => ({
+    src: piece.image,
+    alt: piece.alt,
+    title: piece.title,
+    year: piece.year,
+    note: piece.note,
+    href: piece.href,
+    width: piece.width,
+    height: piece.height,
+  })))
+
+  let open = $state(false)
+  let index = $state(0)
 
   function show(piece: Piece) {
-    open = piece
-    viewer?.showModal()
-  }
-
-  // A click that lands on the dialog itself, outside the figure, is the backdrop
-  function dismiss(event: MouseEvent) {
-    if (event.target === viewer)
-      viewer?.close()
+    index = shown.indexOf(piece)
+    open = true
   }
 </script>
 
@@ -108,31 +118,7 @@
   {/if}
 </section>
 
-<dialog class="viewer" bind:this={viewer} onclick={dismiss} onclose={() => (open = null)}>
-  {#if open}
-    <figure>
-      <img src={open.image} alt={open.alt} width={open.width} height={open.height} />
-      <figcaption>
-        <span class="name">{open.title}</span>
-        {#if open.year}
-          <span class="year">{open.year}</span>
-        {/if}
-        {#if open.note}
-          <span class="note">{open.note}</span>
-        {/if}
-        {#if open.href}
-          <a href={open.href} target="_blank" rel="noopener">Full size</a>
-        {/if}
-      </figcaption>
-    </figure>
-
-    <button type="button" class="close" onclick={() => viewer?.close()} aria-label="Close">
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-        <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.5" />
-      </svg>
-    </button>
-  {/if}
-</dialog>
+<Slideshow {slides} bind:open bind:index label={title} />
 
 <style lang="scss">
   @use "@/vars.scss" as vars;
@@ -241,82 +227,6 @@
     .row {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  // ── Viewer ──
-  .viewer {
-    max-width: 100vw;
-    max-height: 100svh;
-    width: 100vw;
-    height: 100svh;
-    margin: 0;
-    padding: var(--space-lg) var(--gutter);
-    border: 0;
-    background: transparent;
-    color: var(--color-text);
-
-    &::backdrop {
-      background: color-mix(in srgb, var(--color-background) 92%, transparent);
-      backdrop-filter: blur(6px);
-    }
-
-    &[open] {
-      display: grid;
-      place-items: center;
-    }
-
-    figure {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      max-height: 100%;
-    }
-
-    img {
-      display: block;
-      width: auto;
-      height: auto;
-      max-width: 100%;
-      max-height: calc(100svh - 2 * var(--space-lg) - 4rem);
-      border-radius: 0;
-    }
-
-    figcaption {
-      justify-content: center;
-      text-align: center;
-    }
-
-    .note {
-      flex-basis: auto;
-    }
-
-    a {
-      color: var(--color-link);
-    }
-  }
-
-  .close {
-    position: fixed;
-    top: var(--space-md);
-    right: var(--space-md);
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--color-text);
-    cursor: pointer;
-
-    &:hover {
-      color: var(--color-link);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--color-link);
-      outline-offset: 2px;
     }
   }
 </style>
