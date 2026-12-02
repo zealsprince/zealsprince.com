@@ -33,7 +33,7 @@
   }
 </script>
 
-<section class="workspaces" data-width="wide" use:reveal>
+<section class="workspaces rx-field" data-width="wide" use:reveal>
   {#if html}
     <div class="idea">
       <!-- eslint-disable-next-line svelte/no-at-html-tags -- rendered from the site's own markdown -->

@@ -28,19 +28,59 @@ main[data-kit='rox'] {
   --content-filter: blur(24px);
   --content-edge: 1px solid var(--rx-border);
 
-  // The dot field and accent glow behind rox.music's hero, in place of a
-  // scene. Dots on an 8px grid, faded out at both ends so they never meet the
-  // bar above or the article below as a hard edge.
+  // The dot field behind rox.music's hero window, as one background layer.
+  // Blocks further down the page sit on the same field, so it is a token
+  // rather than a rule, and rox/Field.svelte lights dots on this same grid:
+  // change the step here and it has to change there too. The ink is its own
+  // token, since a block further down has less room and states it darker.
+  --rx-dot-ink: color-mix(in srgb, var(--rx-border) 55%, transparent);
+  --rx-dots: radial-gradient(var(--rx-dot-ink) 1px, transparent 1px) 0 0 / 8px 8px;
+
+  // Faded out at both ends so the field never meets the bar above or the
+  // article below as a hard edge
   .hero::before {
     content: '';
     position: absolute;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background:
-      radial-gradient(ellipse 60% 45% at 50% 46%, color-mix(in srgb, var(--rx-accent) 16%, transparent), transparent 70%),
-      radial-gradient(color-mix(in srgb, var(--rx-border) 55%, transparent) 1px, transparent 1px) 0 0 / 8px 8px;
+    background: var(--rx-dots);
     mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 72%, transparent);
+  }
+
+  // The accent glow behind the window, on a layer of its own so it can
+  // breathe without dragging the dots around with it
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(ellipse 60% 45% at 50% 46%, color-mix(in srgb, var(--rx-accent) 16%, transparent), transparent 70%);
+    animation: rx-breathe 23s ease-in-out infinite;
+  }
+
+  // A block sitting on the same field as the hero window, with the hero's
+  // accent glow behind it. The band runs the full width of the screen and
+  // fades out top and bottom, so it reads as a stretch of the page the
+  // field shows through rather than as a panel behind the block.
+  .rx-field {
+    position: relative;
+
+    &::before {
+      // Darker than the hero's, which has a whole screen of air to read in
+      --rx-dot-ink: color-mix(in srgb, var(--rx-border) 95%, transparent);
+
+      content: '';
+      position: absolute;
+      inset: -3.5rem calc(50% - 50vw);
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 46% 64% at 50% 50%, color-mix(in srgb, var(--rx-accent) 9%, transparent), transparent 72%),
+        var(--rx-dots);
+      mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 80%, transparent);
+    }
   }
 
   // Section headings read like a panel's tab: the label, then the hairline
@@ -101,4 +141,18 @@ main[data-kit='rox'] {
   // rox pairs #fafafa with the light accent, which is fine for its own
   // chrome but fails AA for normal text on this page. Dark ink, as rox.music.
   --rx-on-accent: #121212;
+}
+
+// The glow's breath. Named, since a kit stylesheet's keyframes are global.
+@keyframes rx-breathe {
+  50% {
+    opacity: 0.68;
+    scale: 1.07;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main[data-kit='rox'] .hero::after {
+    animation: none;
+  }
 }

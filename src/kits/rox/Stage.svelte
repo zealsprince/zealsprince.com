@@ -4,6 +4,7 @@
   import { prefersReducedMotion } from '$/lib/client/motion'
   import { theme } from '$/lib/client/theme.svelte'
   import { onMount } from 'svelte'
+  import Field from './Field.svelte'
 
   const { frontmatter }: StageProps = $props()
 
@@ -209,6 +210,9 @@
       active = null
   }
 </script>
+
+<!-- The swell that moves through the hero's dot field, behind the window -->
+<Field />
 
 <div
   class="stage {opening ?? ''}"

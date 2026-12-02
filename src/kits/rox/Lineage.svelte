@@ -38,7 +38,7 @@
   }
 </script>
 
-<section class="lineage" data-width="wide" use:reveal>
+<section class="lineage rx-field" data-width="wide" use:reveal>
   <div class="line" role="tablist" aria-label="Every version of this player" tabindex="-1" onkeydown={step} style:--count={eras.length}>
     {#each eras as era, index (era.name)}
       <button

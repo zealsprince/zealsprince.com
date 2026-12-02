@@ -19,7 +19,7 @@
   const { ways }: Props = $props()
 </script>
 
-<ul class="reach" data-width="wide" use:reveal>
+<ul class="reach rx-field" data-width="wide" use:reveal>
   {#each ways as way (way.name)}
     <li>
       <h3>
