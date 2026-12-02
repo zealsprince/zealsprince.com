@@ -1,6 +1,10 @@
 // Everything here is scoped to the homepage. A kit stylesheet stays loaded
 // after you navigate away, so an unscoped rule would leak onto the next page.
 main[data-kit='index'] {
+  // Thinner than the shell's default, so the scene behind the article keeps
+  // showing through it all the way down
+  --content-surface: color-mix(in srgb, var(--color-background) 78%, transparent);
+
   // Section headings and the two readouts line up with the wide blocks
   // between them, so the page has one left edge below the intro.
   .content-blocks > h2,

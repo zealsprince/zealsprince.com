@@ -26,7 +26,7 @@ main[data-kit='rox'] {
   --border-radius: 0;
   // Thinner than the shell's default: the field holds behind the article
   // rather than stopping with the hero, and this is what lets it through
-  --content-surface: color-mix(in srgb, var(--rx-root) 88%, transparent);
+  --content-surface: color-mix(in srgb, var(--rx-root) 78%, transparent);
   --content-filter: blur(24px);
   --content-edge: 1px solid var(--rx-border);
 

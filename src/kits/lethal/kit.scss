@@ -117,7 +117,7 @@ main[data-kit='lethal'] {
   --lc-glow: 0 0 0.35em rgb(232 80 63 / 0.55);
   --lc-glow-soft: 0 0 0.4em rgb(246 231 208 / 0.28);
 
-  --content-surface: color-mix(in srgb, var(--color-background) 94%, transparent);
+  --content-surface: color-mix(in srgb, var(--color-background) 86%, transparent);
   --content-filter: blur(6px);
   --content-edge: 1px solid #4b2b22;
 
@@ -135,10 +135,12 @@ main[data-kit='lethal'] {
   --lc-glow: none;
   --lc-glow-soft: none;
 
-  // Faint paper fibre, no texture image
+  // Faint paper fibre, no texture image. The paper lets a little of the
+  // scene through now, but it still gets no blur behind it: thin paper on a
+  // lit table, not glass.
   --content-surface:
     repeating-linear-gradient(0deg, rgb(60 40 20 / 0.025) 0 1px, transparent 1px 4px),
-    var(--color-background);
+    color-mix(in srgb, var(--color-background) 88%, transparent);
   --content-filter: none;
   --content-edge: 1px solid #2a2219;
 

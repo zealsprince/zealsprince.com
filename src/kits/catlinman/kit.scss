@@ -19,7 +19,7 @@ main[data-kit='catlinman'] {
   --cat-gold: #fece7e;
   --cat-line: color-mix(in srgb, var(--color-link) 28%, transparent);
 
-  --content-surface: color-mix(in srgb, var(--color-background) 92%, transparent);
+  --content-surface: color-mix(in srgb, var(--color-background) 84%, transparent);
   --content-edge: 1px solid var(--cat-line);
 
   .markdown {
@@ -58,5 +58,5 @@ main[data-kit='catlinman'] {
 }
 
 :root.dark main[data-kit='catlinman'] {
-  --content-surface: color-mix(in srgb, var(--color-background) 86%, transparent);
+  --content-surface: color-mix(in srgb, var(--color-background) 78%, transparent);
 }
