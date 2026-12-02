@@ -16,6 +16,11 @@
   let isPointer = $state(false)
   let pointerListener: ((e: MediaQueryListEvent) => void) | null = null
 
+  // Whether the pointer is over the menu, which on a pointer device is what
+  // opened it. The button is there for touch and the keyboard, where nothing
+  // is hovering it.
+  let hovering = false
+
   const SECTIONS = [
     { name: 'About', icon: UserRound },
     { name: 'Work', icon: BriefcaseBusiness },
@@ -69,6 +74,13 @@
     open = false
   }
 
+  // Hover has already opened the menu by the time a click reaches the button,
+  // so toggling shut what the pointer was reaching for and it took a second
+  // click to get back. Hover owns the state while the pointer is on the menu.
+  function toggle() {
+    open = hovering ? true : !open
+  }
+
   function isActive(slug: string): boolean {
     return page.url.pathname === pagePath(slug)
   }
@@ -97,12 +109,16 @@
   class="nav-menu"
   aria-label="Main navigation"
   onmouseenter={() => {
-    if (isPointer)
+    if (isPointer) {
+      hovering = true
       open = true
+    }
   }}
   onmouseleave={() => {
-    if (isPointer)
+    if (isPointer) {
+      hovering = false
       open = false
+    }
   }}
   onfocusin={() => {
     if (isPointer)
@@ -115,7 +131,7 @@
 >
   <button
     class="nav-toggle {open ? 'open' : ''}"
-    onclick={() => (open = !open)}
+    onclick={toggle}
     aria-label="Open navigation"
     aria-expanded={open}
   >

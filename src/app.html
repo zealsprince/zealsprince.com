@@ -37,7 +37,11 @@
 
 		%sveltekit.head%
 	</head>
-	<body>
+	<!-- The menu opens on hover, so the page you are about to pick loads while
+	     you are still reaching for it. Without this nothing is fetched until the
+	     click, and the navigation sits on the route chunk, the data and the
+	     kit before the fade can even start. -->
+	<body data-sveltekit-preload-data="hover">
 		<div style="display: contents">%sveltekit.body%</div>
 	</body>
 </html>
