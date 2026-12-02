@@ -7,12 +7,23 @@
   const { frontmatter }: StageProps = $props()
 
   // Painted back to front: compliance and the Tenacity AI cost report behind,
-  // CTRL's home page on top
+  // CTRL's home page on top. `large` is the width of a copy at about the
+  // master's own size, for a wide screen at twice the pixels. The AI master is
+  // barely wider than 1800, so it has none.
   const CARDS = [
-    { image: 'ctrl-compliance-heatmap', place: 'left' },
-    { image: 'ai-reporting-costs', place: 'right' },
-    { image: 'ctrl-home-dark', place: 'front' },
+    { image: 'ctrl-compliance-heatmap', place: 'left', large: 2560 },
+    { image: 'ai-reporting-costs', place: 'right', large: 0 },
+    { image: 'ctrl-home-dark', place: 'front', large: 2560 },
   ]
+
+  function srcset(card: (typeof CARDS)[number]) {
+    const sizes = [`${IMG}/${card.image}-720.webp 720w`, `${IMG}/${card.image}-1800.webp 1800w`]
+
+    if (card.large)
+      sizes.push(`${IMG}/${card.image}-${card.large}.webp ${card.large}w`)
+
+    return sizes.join(', ')
+  }
 
   // How quickly the deck catches up with the pointer, per frame
   const EASE = 0.08
@@ -91,8 +102,8 @@
       <div class="card {card.place}" style:--order={index}>
         <img
           src="{IMG}/{card.image}-1800.webp"
-          srcset="{IMG}/{card.image}-720.webp 720w, {IMG}/{card.image}-1800.webp 1800w"
-          sizes="(max-width: 600px) 80vw, 60vw"
+          srcset={srcset(card)}
+          sizes="(max-width: 600px) 80vw, (max-width: 1440px) 60vw, 50vw"
           alt=""
           width="1800"
           height="1086"
@@ -181,9 +192,11 @@
   }
 
   // ── The deck ──
-  // As wide as the page allows, and never so tall it leaves the stage
+  // As wide as the page allows, and never so tall it leaves the stage. Half
+  // the window on a wide screen, so a 2560 one shows the screens at a size
+  // their own text can be read at.
   .deck {
-    --card: min(54rem, 60vw, calc(var(--stage-height) * 0.78 * 1.658));
+    --card: min(80rem, max(54rem, 50vw), 60vw, calc(var(--stage-height) * 0.78 * 1.658));
 
     position: relative;
     width: var(--card);
