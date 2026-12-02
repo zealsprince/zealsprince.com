@@ -2,6 +2,7 @@
   import type { Slide } from '$types/Slide'
   import Slideshow from '$/components/Slideshow.svelte'
   import { reveal } from '$/lib/client/reveal'
+  import { swipe } from '$/lib/client/swipe'
   import { ChevronLeft, ChevronRight, Maximize2 } from '@lucide/svelte'
   import Mark from './Mark.svelte'
   import { IMG, TOURS } from './screens'
@@ -77,7 +78,7 @@
   <!-- The arrow keys page through the screens from here -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
   <div class="viewer" role="group" aria-label="{tour.name} screens" tabindex="0" onkeydown={keys}>
-    <button type="button" class="frame" onclick={() => (enlarged = true)} aria-label="Enlarge {current.title}">
+    <button type="button" class="frame" use:swipe={{ onswipe: step }} onclick={() => (enlarged = true)} aria-label="Enlarge {current.title}">
       {#key current.image}
         <img
           src="{IMG}/{current.image}-1800.webp"

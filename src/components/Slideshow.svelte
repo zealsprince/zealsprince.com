@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Slide } from '$types/Slide'
+  import { swipe } from '$/lib/client/swipe'
   import { ChevronLeft, ChevronRight, X } from '@lucide/svelte'
 
   interface Props {
@@ -13,6 +14,12 @@
   let { slides, open = $bindable(false), index = $bindable(0), label = 'Slideshow' }: Props = $props()
 
   let dialog: HTMLDialogElement | undefined = $state()
+  let view: HTMLElement | undefined = $state()
+
+  // Which way the last step went, so the next picture slides in from that
+  // side, and whether this one is wider than its frame and pans
+  let direction = $state(0)
+  let pans = $state(false)
 
   const slide = $derived(slides[index])
   const many = $derived(slides.length > 1)
@@ -23,10 +30,13 @@
     if (!dialog)
       return
 
-    if (open && !dialog.open)
+    if (open && !dialog.open) {
+      direction = 0
       dialog.showModal()
-    else if (!open && dialog.open)
+    }
+    else if (!open && dialog.open) {
       dialog.close()
+    }
   })
 
   // The ones either side come down while this one is looked at, so stepping
@@ -47,7 +57,14 @@
   })
 
   function step(by: number) {
+    direction = by
     index = (index + by + slides.length) % slides.length
+  }
+
+  // The picture's own width, not the frame's scroll width: the slide-in
+  // moves it sideways for a moment and would read as overflow
+  function measure(event: Event) {
+    pans = !!view && (event.currentTarget as HTMLElement).offsetWidth > view.clientWidth + 1
   }
 
   function keys(event: KeyboardEvent) {
@@ -70,27 +87,6 @@
     if (event.target === dialog)
       open = false
   }
-
-  // A sideways swipe on a phone steps, anything shorter is a tap
-  let swipe: { x: number, y: number } | undefined
-
-  function down(event: PointerEvent) {
-    if (event.pointerType !== 'mouse')
-      swipe = { x: event.clientX, y: event.clientY }
-  }
-
-  function up(event: PointerEvent) {
-    if (!swipe || !many)
-      return
-
-    const dx = event.clientX - swipe.x
-    const dy = event.clientY - swipe.y
-
-    swipe = undefined
-
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5)
-      step(dx < 0 ? 1 : -1)
-  }
 </script>
 
 <dialog
@@ -102,8 +98,10 @@
   onclose={() => (open = false)}
 >
   {#if open && slide}
-    <figure class="slide" onpointerdown={down} onpointerup={up}>
-      <div class="view">
+    <!-- A picture that pans keeps the sideways drag for itself, and steps
+         with the buttons -->
+    <figure class="slide" style:--from="{direction * 48}px" use:swipe={{ onswipe: step, enabled: many && !pans }}>
+      <div class="view" bind:this={view}>
         {#key slide.src}
           <img
             src={slide.src}
@@ -113,6 +111,7 @@
             width={slide.width}
             height={slide.height}
             draggable="false"
+            onload={measure}
           />
         {/key}
       </div>
@@ -216,6 +215,7 @@
   @keyframes arrive {
     from {
       opacity: 0;
+      translate: var(--from, 0) 0;
     }
   }
 
