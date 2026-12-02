@@ -79,16 +79,31 @@ main[data-kit='me'] {
 
   // The frame the canvas fades up on, shipped with the page so the hero
   // never sits empty while the scene loads. It is the scene's own first
-  // frame, soft and in the page's two inks, so the canvas brings the detail
-  // and the visit's colour when it arrives. scripts/stills.mjs makes them.
+  // frame, soft and without colour. The print's dither matrix is laid over
+  // it in cells the size of the scene's printed pixels, and a wash over
+  // that gives it the visit's colour, so the canvas only brings the detail
+  // when it arrives. scripts/stills.mjs makes the stills and
+  // scripts/dither.mjs the tile.
   .scene::before {
+    // One printed pixel, as printPixel() in the scene's dials has it
+    --cell: 3px;
+
     content: '';
     position: absolute;
 
     // The first of the canvas's two screens
     inset: 0 0 50%;
-    background: var(--me-still) center / cover no-repeat;
+    background:
+      linear-gradient(var(--me-shade), var(--me-shade)),
+      linear-gradient(var(--me-wash), var(--me-wash)),
+      url('/img/me/dither-tile.svg') 0 0 / calc(8 * var(--cell)) calc(8 * var(--cell)),
+      var(--me-still) center / cover no-repeat;
+    background-blend-mode: normal, color, overlay, normal;
     pointer-events: none;
+
+    @media (max-width: 599.98px), (max-height: 599.98px) {
+      --cell: 2px;
+    }
   }
 
   // The scene's container paints the page colour, which would cover the
@@ -111,6 +126,28 @@ main[data-kit='me'] {
 :root.dark main[data-kit='me'] {
   --me-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.95 0 0 0 0 0.8 0 0 0 0 0.55 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --me-pencil: #a8957a;
+}
+
+// The visit's colour before the scripts are up. The head picks the hue and
+// leaves it in --me-hue, see EARLY_ACCENT in accent.svelte.ts. The link is
+// HIGHLIGHT's tone from the same file, which the stage sets again as the
+// scene's own hex once it mounts.
+//
+// The wash is tuned by eye against the scene. On the dark page the whole
+// backdrop is the visit's colour, so the still is too, shaded down to the
+// backdrop's depth. On the light page the backdrop is the paper, whatever
+// the colour, so the still is washed in the paper's cream, and lifted
+// toward it so the island is not a black shape.
+:root.dark main[data-kit='me'] {
+  --color-link: oklch(0.8 0.14 var(--me-hue, 62));
+  --me-wash: oklch(0.5 0.1 calc(var(--me-hue, 62) - 12));
+  --me-shade: rgb(0 0 0 / 0.38);
+}
+
+:root.light main[data-kit='me'] {
+  --color-link: oklch(0.47 0.13 var(--me-hue, 62));
+  --me-wash: oklch(0.92 0.05 88);
+  --me-shade: color-mix(in srgb, var(--color-background) 30%, transparent);
 }
 
 // One still per theme, and one for each way round the screen

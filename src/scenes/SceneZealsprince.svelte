@@ -47,6 +47,14 @@
   const reduced = prefersReducedMotion()
   const textureLoad = loadTextures(renderer)
 
+  // The canvas draws unseen while the specimen warms up, over the still the
+  // page shipped with, and fades up once it is whole. Hidden here, before
+  // anything has drawn, and with no transition on it yet: one set alongside
+  // would fade the canvas out from full, in view the whole time the
+  // specimen is let in. The editor keeps its canvas as it is.
+  if (!editor)
+    renderer.domElement.style.opacity = '0'
+
   const refs: Refs = $state({
     crystalMeshes: Array.from({ length: parts.crystals.length }),
     gardenMeshes: Array.from({ length: parts.garden.garden.length }),
@@ -134,16 +142,6 @@
       const ratioBefore = dpr.current
       const canvas = renderer.domElement
       const renderingBefore = canvas.style.imageRendering
-      const opacityBefore = canvas.style.opacity
-      const transitionBefore = canvas.style.transition
-
-      // The canvas draws unseen while the specimen warms up, over the still
-      // the page shipped with, and fades up once it is whole. The editor
-      // keeps its canvas as it is.
-      if (!editor) {
-        canvas.style.opacity = '0'
-        canvas.style.transition = reduced ? 'none' : `opacity ${stage.fadeIn}s ease`
-      }
       const rendered = autoRender.current
 
       canvas.style.imageRendering = 'pixelated'
@@ -159,8 +157,6 @@
         autoRender.set(rendered)
         dpr.set(ratioBefore)
         canvas.style.imageRendering = renderingBefore
-        canvas.style.opacity = opacityBefore
-        canvas.style.transition = transitionBefore
 
         if (editor)
           step.rest()
@@ -264,8 +260,14 @@
         await nextFrame()
         await nextFrame()
 
-        if (alive)
-          renderer.domElement.style.opacity = '1'
+        if (!alive)
+          return
+
+        // The transition goes on with the change it is for, and no sooner
+        const canvas = renderer.domElement
+
+        canvas.style.transition = reduced ? 'none' : `opacity ${stage.fadeIn}s ease`
+        canvas.style.opacity = '1'
       })
     })
 

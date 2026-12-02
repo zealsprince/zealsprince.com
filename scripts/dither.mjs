@@ -10,10 +10,16 @@
 //   down. Soft, with no dither of its own: the page scrolls over the print,
 //   and a cut with hard cells crawls against the print's cells as it goes.
 //   Opaque where the surface thins, since the page subtracts it. It tiles.
+// - dither-tile.svg is the matrix itself, one grey square a cell, which the
+//   page lays over the still it shows while the scene loads, so the still
+//   is in the print's grain. A vector, so its cells stay hard-edged at any
+//   pixel density beside a still that has to scale soft. The page sets its
+//   size, eight printed pixels a side.
 //
 //   npm run dither
 
 import { Buffer } from 'node:buffer'
+import { writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
@@ -76,6 +82,18 @@ async function render(name, columns, rows, cover) {
 
   console.log(`${name}: ${width}x${height}, ${info.size} bytes`)
 }
+
+// ── The tile ──
+const squares = MATRIX.flatMap((row, y) => row.map((value, x) => {
+  const grey = Math.round(value * 255)
+
+  return `<rect x="${x}" y="${y}" width="1" height="1" fill="rgb(${grey},${grey},${grey})"/>`
+}))
+
+const tile = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" shape-rendering="crispEdges">${squares.join('')}</svg>\n`
+
+await writeFile(path.join(out, 'dither-tile.svg'), tile)
+console.log(`dither-tile.svg: ${tile.length} bytes`)
 
 // ── The edge ──
 // Eased, so most of the strip is already most of the way to solid and the

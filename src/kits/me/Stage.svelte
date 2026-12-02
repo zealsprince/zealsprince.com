@@ -3,7 +3,7 @@
   import { theme } from '$/lib/client/theme.svelte'
   import { SCENE_TEXTURES } from '$/scenes/zealsprince/dials'
   import { onMount } from 'svelte'
-  import { accent, pickAccent } from './accent.svelte'
+  import { accent, EARLY_ACCENT, pickAccent } from './accent.svelte'
   import { drag, DRAG, frame, nudge, turn, view } from './crystal.svelte'
 
   // The crystal itself lives in SceneZealsprince, behind the page. This layer
@@ -109,6 +109,9 @@
      page has loaded. Asked for here they come in alongside the script. The
      crossorigin has to match three's loader, or each one downloads twice. -->
 <svelte:head>
+  <!-- eslint-disable-next-line svelte/no-at-html-tags -- the kit's own script -->
+  {@html EARLY_ACCENT}
+
   {#each SCENE_TEXTURES as href (href)}
     <link rel="preload" as="image" type="image/webp" {href} crossorigin="anonymous" />
   {/each}
@@ -121,6 +124,9 @@
     <link rel="preload" as="image" type="image/webp" href="/img/me/still-{mode}-tall.webp" media="(orientation: portrait) and (prefers-color-scheme: {mode})" />
     <link rel="preload" as="image" type="image/webp" href="/img/me/still-{mode}-wide.webp" media="(orientation: landscape) and (prefers-color-scheme: {mode})" />
   {/each}
+
+  <!-- The dither laid over the still -->
+  <link rel="preload" as="image" type="image/svg+xml" href="/img/me/dither-tile.svg" />
 </svelte:head>
 
 <div

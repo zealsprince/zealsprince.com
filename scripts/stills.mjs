@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Turns a capture of the zealsprince scene into the still the page ships
 // with: the frame the canvas fades up on, softened and with its colour
-// turned down. Each visit has its own colour, so the still can't know it,
-// and the canvas brings it along with the detail.
+// taken out. Each visit has its own colour, so the still can't know it, and
+// the page washes it in that colour instead: see .scene::before in the me
+// kit's stylesheet.
 //
 // A capture is the top half of the canvas, the hero's screen, drawn into a
 // 2D canvas a few hundred pixels across on the frame the canvas first fades
@@ -18,11 +19,12 @@ import sharp from 'sharp'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
-// Width of the still. The browser scales it up smooth, which is most of the
-// softening, and the blur takes out what is left of the print's cells.
-const WIDTH = { tall: 96, wide: 288 }
-const BLUR = 1.6
-const SATURATION = 0.4
+// Width of the still. The browser scales it up smooth, and the blur takes
+// out the print's cells and any edge a block of the encoder could leave.
+// Much smaller than this and the scaling shows on a phone as a grid.
+const WIDTH = { tall: 192, wide: 576 }
+const BLUR = 4
+const QUALITY = 90
 
 const [capture, theme, shape] = process.argv.slice(2)
 
@@ -36,8 +38,8 @@ const file = path.join(root, 'static', 'img', 'me', `still-${theme}-${shape}.web
 await sharp(capture)
   .resize({ width: WIDTH[shape] })
   .blur(BLUR)
-  .modulate({ saturation: SATURATION })
-  .webp({ quality: 82 })
+  .grayscale()
+  .webp({ quality: QUALITY })
   .toFile(file)
 
 console.log(path.relative(root, file))

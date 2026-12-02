@@ -64,41 +64,67 @@ const STEP = 0.618034
 const JITTER = 0.05
 const REMEMBER = 'zealsprince-accent'
 
-/** Where a 0 to 1 walk round the families lands on the wheel, in degrees */
-function familyHue(walk: number): number {
-  const at = (((walk % 1) + 1) % 1) * (FAMILIES.length - 1)
-  const i = Math.floor(at)
-  const hue = FAMILIES[i] + (FAMILIES[i + 1] - FAMILIES[i]) * (at - i)
-
-  return Math.round((hue + 360) % 360)
-}
-
-// The last visit's place in the walk. Storage can be blocked or empty, and
+// One step of the walk, and the hue it lands on in degrees. The last
+// visit's place is remembered in storage, which can be blocked or empty, and
 // then this visit simply starts anywhere.
-function lastWalk(): number | undefined {
-  try {
-    const stored = Number.parseFloat(localStorage.getItem(REMEMBER) ?? '')
+//
+// It takes everything it needs as arguments and touches nothing else in this
+// file, because the page's head runs a copy of it as text: see EARLY_ACCENT.
+function walkHue(families: number[], step: number, jitter: number, remember: string): number {
+  let last = Number.NaN
 
-    return Number.isFinite(stored) ? stored : undefined
+  try {
+    last = Number.parseFloat(localStorage.getItem(remember) ?? '')
   }
   catch {
-    return undefined
+    // Nothing to read it from
   }
-}
 
-/** A new colour for this visit, well away from the last one */
-export function pickAccent() {
-  const last = lastWalk()
-  const walk = last === undefined ? Math.random() : (last + STEP + (Math.random() * 2 - 1) * JITTER) % 1
+  const walk = Number.isFinite(last) ? (last + step + (Math.random() * 2 - 1) * jitter) % 1 : Math.random()
 
   try {
-    localStorage.setItem(REMEMBER, walk.toFixed(4))
+    localStorage.setItem(remember, walk.toFixed(4))
   }
   catch {
     // Nothing to remember it in, the next visit starts anywhere
   }
 
-  accent.hue = familyHue(walk)
+  const at = (((walk % 1) + 1) % 1) * (families.length - 1)
+  const i = Math.floor(at)
+  const hue = families[i] + (families[i + 1] - families[i]) * (at - i)
+
+  return Math.round((hue + 360) % 360)
+}
+
+// Where the head leaves the hue it picked, for pickAccent to take up
+const EARLY = 'accentHue'
+
+/**
+ * A script for the page's head that picks the visit's colour before the
+ * first paint. It puts the hue in `--me-hue`, which the stylesheet tints the
+ * links and the still with, so neither changes colour when the scripts
+ * arrive. Only a page loaded from the server runs it.
+ */
+export const EARLY_ACCENT = `<script>(function () {
+  var hue = (${walkHue.toString()})(${JSON.stringify(FAMILIES)}, ${STEP}, ${JITTER}, ${JSON.stringify(REMEMBER)});
+  var root = document.documentElement;
+  root.dataset.${EARLY} = hue;
+  root.style.setProperty('--me-hue', hue);
+})()</script>`
+
+/** A new colour for this visit, well away from the last one */
+export function pickAccent() {
+  const root = document.documentElement
+
+  // The head has already picked for a page that came from the server.
+  // Taken once, so coming back to the page later picks afresh.
+  const early = Number.parseFloat(root.dataset[EARLY] ?? '')
+
+  delete root.dataset[EARLY]
+
+  accent.hue = Number.isFinite(early) ? early : walkHue(FAMILIES, STEP, JITTER, REMEMBER)
   accent.dark = oklch(HIGHLIGHT.dark.l, HIGHLIGHT.dark.c, accent.hue)
   accent.light = oklch(HIGHLIGHT.light.l, HIGHLIGHT.light.c, accent.hue)
+
+  root.style.setProperty('--me-hue', String(accent.hue))
 }
