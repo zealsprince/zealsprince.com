@@ -113,7 +113,7 @@
   <!-- Default Content Display -->
   <main class={styleClass} data-kit={kitName}>
     {#if !sceneless}
-      <div class="scene" class:rides={RIDING_SCENES.has(scene)}>
+      <div class="scene" class:rides={RIDING_SCENES.has(scene)} data-scene={scene}>
         <Threalte {scene} sceneColor={palette.scene} />
       </div>
     {/if}

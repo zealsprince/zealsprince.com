@@ -1,10 +1,9 @@
 <script lang="ts">
   import type { SceneName } from '$/types/Scene'
+  import type { Canvas as ThrelteCanvas } from '@threlte/core'
   import { browser } from '$app/environment'
-  import { Canvas } from '@threlte/core'
   import { onDestroy, onMount } from 'svelte'
-  import { sceneMap } from '../scenes/index'
-  import Spinner from './Spinner.svelte'
+  import { loadScene } from '../scenes/index'
 
   interface Props {
     scene?: SceneName
@@ -34,19 +33,22 @@
   let showDevBar = $state(false)
   let containerVisible = $state(false)
 
-  let Scene: (typeof sceneMap)[typeof scene] | null = $state(null)
-  let loading = $state(false)
+  // Both come down once the page is up, so three.js never reaches a page
+  // without a scene. A page with one has already been told to fetch them,
+  // see hooks.server.ts.
+  let Scene: Awaited<ReturnType<typeof loadScene>> | null = $state(null)
+  let Canvas: typeof ThrelteCanvas | null = $state(null)
   let scrollY = $state(0)
 
   // Add mouseX and mouseY state and event handling
   let mouseX: number = $state(0)
   let mouseY: number = $state(0)
 
-  async function loadScene() {
-    loading = true
-    // Use static mapping instead of dynamic import
-    Scene = sceneMap[scene] || sceneMap.SceneIndex
-    loading = false
+  async function load() {
+    const [core, component] = await Promise.all([import('@threlte/core'), loadScene(scene)])
+
+    Canvas = core.Canvas
+    Scene = component
   }
 
   function switchMode(newMode: 'viewer' | 'studio' | 'theatre') {
@@ -99,7 +101,7 @@
         }
       }
     }
-    loadScene()
+    load()
     setTimeout(() => {
       containerVisible = true
     }, 10) // allow DOM to render, then fade in
@@ -143,13 +145,7 @@
   class:visible={containerVisible}
   style="width:100vw; height:100%; position:relative;"
 >
-  {#if loading}
-    <div
-      style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:white;"
-    >
-      <Spinner size={32} />
-    </div>
-  {:else if Scene}
+  {#if Scene && Canvas}
     {#key `${currentMode}-${scene}`}
       {#if currentMode === 'studio'}
         {#await import('@threlte/studio') then { Studio }}

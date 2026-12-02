@@ -1,17 +1,32 @@
+import type { SceneProps } from '$/types/Scene'
+import type { Component } from 'svelte'
 import { SceneName } from '$/types/Scene'
 
-import SceneCubes from './SceneCubes.svelte'
-import SceneIndex from './SceneIndex.svelte'
-import SceneLethal from './SceneLethal.svelte'
-// The loader builds the specimen's geometry, then mounts SceneZealsprince
-import SceneZealsprince from './zealsprince/Loader.svelte'
+type SceneComponent = Component<{ props: SceneProps }>
 
-// These need to be mapped and correlated with the SceneName enum.
-export const sceneMap = {
-  [SceneName.SceneIndex]: SceneIndex,
-  [SceneName.SceneCubes]: SceneCubes,
-  [SceneName.SceneZealsprince]: SceneZealsprince,
-  [SceneName.SceneLethal]: SceneLethal,
+/**
+ * Where each scene lives, relative to this folder. A scene, and three.js
+ * with it, only comes down on a page that draws one. The prerender reads this
+ * too, to have a page ask for its scene in the head, see hooks.server.ts.
+ */
+export const SCENE_FILES: Record<SceneName, string> = {
+  [SceneName.SceneIndex]: './SceneIndex.svelte',
+  [SceneName.SceneCubes]: './SceneCubes.svelte',
+  // The loader builds the specimen's geometry, then mounts SceneZealsprince
+  [SceneName.SceneZealsprince]: './zealsprince/Loader.svelte',
+  [SceneName.SceneLethal]: './SceneLethal.svelte',
+}
+
+const loaders = import.meta.glob<{ default: SceneComponent }>([
+  './Scene*.svelte',
+  '!./SceneZealsprince.svelte',
+  './zealsprince/Loader.svelte',
+])
+
+export async function loadScene(name: SceneName): Promise<SceneComponent> {
+  const load = loaders[SCENE_FILES[name]] ?? loaders[SCENE_FILES[SceneName.SceneIndex]]
+
+  return (await load()).default
 }
 
 /**
