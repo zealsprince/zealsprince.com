@@ -38,7 +38,7 @@ meganeko kept using the visualization suite I built him, and one of those upload
 
 Around the videos sat the stills: cover art for a lot of the same artists, artwork of my own and a run of Blender renders. Drag along the row, or scroll it sideways.
 
-::catlinman-wall{href: 'https://catlinman.com/gallery/', cta: 'The full gallery on catlinman.com'}::
+::catlinman-wall{href: 'https://catlinman.com/gallery/', cta: 'The full gallery'}::
 
 ## Tradrec
 

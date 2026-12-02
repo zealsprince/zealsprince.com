@@ -1,5 +1,6 @@
 <script lang="ts">
   import { reveal } from '$/lib/client/reveal'
+  import { ArrowUpRight } from '@lucide/svelte'
   import { REEL } from './data'
 
   let index = $state(0)
@@ -76,7 +77,10 @@
       <div class="controls">
         <button type="button" onclick={() => select(index - 1)} aria-label="Previous clip">Prev</button>
         <button type="button" onclick={() => select(index + 1)} aria-label="Next clip">Next</button>
-        <a class="watch" href="https://www.youtube.com/watch?v={clip.video}">Watch on YouTube</a>
+        <a class="watch" href="https://www.youtube.com/watch?v={clip.video}">
+          Watch on YouTube
+          <ArrowUpRight size={14} aria-hidden="true" />
+        </a>
       </div>
     </div>
 
@@ -268,8 +272,11 @@
       }
     }
 
-    .watch::after {
-      content: ' ↗';
+    // The arrow is an icon: iOS draws the arrow character as an emoji
+    .watch {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3em;
     }
   }
 

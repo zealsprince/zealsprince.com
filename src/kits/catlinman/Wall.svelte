@@ -1,7 +1,9 @@
 <script lang="ts">
   import type { Slide } from '$types/Slide'
+  import type { Piece } from './data'
   import Slideshow from '$/components/Slideshow.svelte'
   import { reveal } from '$/lib/client/reveal'
+  import { ArrowUpRight } from '@lucide/svelte'
   import { onMount } from 'svelte'
   import { WALL } from './data'
 
@@ -23,6 +25,25 @@
     width: piece.width,
     height: piece.height,
   }))
+
+  // A phone hangs the wall in two rows. Each piece goes on whichever row is
+  // shorter so far, which keeps them in order and ends the rows about level.
+  const rows = (() => {
+    const hung = [{ pieces: [] as { piece: Piece, at: number }[], length: 0 }, { pieces: [] as { piece: Piece, at: number }[], length: 0 }]
+
+    WALL.forEach((piece, at) => {
+      const row = hung[0].length <= hung[1].length ? hung[0] : hung[1]
+
+      row.pieces.push({ piece, at })
+      row.length += piece.width / piece.height
+    })
+
+    return hung.map(row => row.pieces)
+  })()
+
+  // The contact sheet behind the end card, nine pieces from across the wall
+  const sheet = Array.from({ length: 9 }, (_, i) => WALL[(i * 7) % WALL.length])
+  const host = $derived(href && URL.canParse(href) ? new URL(href).hostname : '')
 
   let open = $state(false)
   let index = $state(0)
@@ -95,6 +116,23 @@
   onMount(() => () => cancelAnimationFrame(glide))
 </script>
 
+{#snippet tile(piece: Piece, at: number)}
+  <figure style:aspect-ratio="{piece.width} / {piece.height}" style:--shape={piece.width / piece.height}>
+    <button type="button" class="open" onclick={() => show(at)} aria-haspopup="dialog" aria-label="Open {piece.name}">
+      <img
+        src={piece.file}
+        alt={piece.name}
+        width={piece.width}
+        height={piece.height}
+        loading="lazy"
+        decoding="async"
+        draggable="false"
+      />
+    </button>
+    <figcaption><span>{piece.year}</span> {piece.name}</figcaption>
+  </figure>
+{/snippet}
+
 <section class="wall-block" data-width="full" use:reveal>
   <!-- Focusable so the keyboard can scroll it, it's a scroll container -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -111,26 +149,44 @@
     onpointercancel={onPointerUp}
     onpointerleave={() => (lit = false)}
   >
-    <div class="row">
-      {#each WALL as piece, at (piece.file)}
-        <figure style:aspect-ratio="{piece.width} / {piece.height}">
-          <button type="button" class="open" onclick={() => show(at)} aria-haspopup="dialog" aria-label="Open {piece.name}">
-            <img
-              src={piece.file}
-              alt={piece.name}
-              width={piece.width}
-              height={piece.height}
-              loading="lazy"
-              decoding="async"
-              draggable="false"
-            />
-          </button>
-          <figcaption><span>{piece.year}</span> {piece.name}</figcaption>
-        </figure>
-      {/each}
+    <div class="track">
+      <!-- The same pieces hung twice, in one row and in two. The stylesheet
+           shows one of them, and the other is never laid out or loaded. -->
+      <div class="rows wide">
+        <div class="row">
+          {#each WALL as piece, at (piece.file)}
+            {@render tile(piece, at)}
+          {/each}
+        </div>
+      </div>
+
+      <div class="rows narrow">
+        {#each rows as row, i (i)}
+          <div class="row">
+            {#each row as { piece, at } (piece.file)}
+              {@render tile(piece, at)}
+            {/each}
+          </div>
+        {/each}
+      </div>
 
       {#if href}
-        <a class="more" {href} draggable="false">{cta ?? 'The full gallery'}</a>
+        <a class="more" {href} draggable="false" onclick={event => dragged && event.preventDefault()}>
+          <span class="sheet" aria-hidden="true">
+            {#each sheet as piece (piece.file)}
+              <img src={piece.file} alt="" loading="lazy" decoding="async" draggable="false" />
+            {/each}
+          </span>
+
+          <span class="go"><ArrowUpRight size={20} aria-hidden="true" /></span>
+
+          <span class="label">
+            {#if host}
+              <span class="host">{host}</span>
+            {/if}
+            <span class="title">{cta ?? 'The full gallery'}</span>
+          </span>
+        </a>
       {/if}
     </div>
   </div>
@@ -139,6 +195,8 @@
 <Slideshow {slides} bind:open bind:index label="Cover art, artwork and renders" />
 
 <style lang="scss">
+  @use "@/vars.scss" as vars;
+
   .wall-block {
     margin-block: var(--space-lg) var(--space-xl);
   }
@@ -160,17 +218,33 @@
     }
   }
 
-  .row {
+  .track {
     display: flex;
     align-items: stretch;
     gap: var(--space-sm);
     width: max-content;
+  }
+
+  .rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  .narrow {
+    display: none;
+  }
+
+  .row {
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-sm);
     height: var(--row-height);
   }
 
   figure {
     position: relative;
-    flex: none;
+    flex: 0 0 auto;
     height: 100%;
     margin: 0;
     overflow: hidden;
@@ -195,7 +269,7 @@
     }
   }
 
-  img {
+  figure img {
     display: block;
     width: 100%;
     height: 100%;
@@ -251,28 +325,120 @@
     }
   }
 
-  // The end of the row, where the rest of the gallery picks up
-  .more {
+  // The end of the wall, where the rest of the gallery picks up: a contact
+  // sheet of what is on it, fading down into where it leads. Film, so it
+  // stays dark on the light page like the pieces do.
+  .wall .more {
+    position: relative;
     flex: none;
-    display: grid;
-    place-items: center;
-    width: calc(var(--row-height) * 0.8);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    width: calc(var(--row-height) * 1.15);
     padding: var(--space-sm);
+    overflow: hidden;
     border: 1px solid var(--cat-line);
-    font-size: 0.85rem;
-    letter-spacing: 0.12em;
-    line-height: 1.5;
-    text-align: center;
-    text-transform: uppercase;
+    background: var(--cat-film);
+    color: var(--cat-film-text);
     text-decoration: none;
-
-    &::after {
-      content: ' ↗';
-    }
+    transition: border-color 0.2s ease;
 
     &:hover {
-      border-color: var(--color-link);
-      background: color-mix(in srgb, var(--color-link) 8%, transparent);
+      border-color: var(--cat-gold);
+      color: var(--cat-film-text);
+    }
+  }
+
+  .sheet {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 2px;
+    opacity: 0.5;
+    filter: saturate(0.55);
+    mask-image: linear-gradient(to bottom, #000 25%, transparent 88%);
+    transition:
+      opacity 0.3s ease,
+      filter 0.3s ease;
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 0;
+    }
+  }
+
+  .more:hover .sheet {
+    opacity: 0.85;
+    filter: none;
+  }
+
+  .go {
+    position: absolute;
+    top: var(--space-sm);
+    right: var(--space-sm);
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid rgba(254, 206, 126, 0.5);
+    border-radius: 50%;
+    background: rgba(13, 13, 13, 0.65);
+    color: var(--cat-gold);
+    transition:
+      background 0.2s ease,
+      color 0.2s ease,
+      translate 0.2s ease;
+  }
+
+  .more:hover .go {
+    background: var(--cat-gold);
+    color: var(--cat-film);
+    translate: 2px -2px;
+  }
+
+  .label {
+    position: relative;
+    display: grid;
+    gap: 0.3rem;
+    text-transform: uppercase;
+  }
+
+  .host {
+    color: var(--cat-gold);
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+  }
+
+  .title {
+    font-size: 1.05rem;
+    font-weight: 300;
+    letter-spacing: 0.2em;
+    line-height: 1.4;
+  }
+
+  // Two rows on a phone, so twice as much of the wall is on screen at once.
+  // The shorter row stretches to the longer one's length, each piece by its
+  // own share, and the pictures crop to fit.
+  @media (max-width: vars.$breakpoint-md) {
+    .wall {
+      --row-height: 9.5rem;
+    }
+
+    .wide {
+      display: none;
+    }
+
+    .narrow {
+      display: flex;
+    }
+
+    .narrow figure {
+      flex-grow: var(--shape);
     }
   }
 
