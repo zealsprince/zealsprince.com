@@ -179,4 +179,35 @@
       gap: 0.9rem;
     }
   }
+
+  // A row of names doesn't fit a phone, so each labelled link becomes a
+  // button with only its mark, big enough for a thumb. The name stays in the
+  // page for a screen reader.
+  @media (max-width: 600px) {
+    .social-links.labelled {
+      gap: var(--space-xs);
+
+      a {
+        width: 2.75rem;
+        height: 2.75rem;
+        border: 1px solid var(--color-secondary);
+        border-radius: 50%;
+        opacity: 1;
+      }
+
+      a :global(svg) {
+        width: 18px;
+        height: 18px;
+      }
+
+      span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+    }
+  }
 </style>

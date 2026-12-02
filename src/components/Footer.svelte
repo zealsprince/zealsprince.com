@@ -69,12 +69,12 @@
   @media (max-width: vars.$breakpoint-md) {
     .inner {
       flex-direction: column;
-      align-items: flex-start;
-      gap: var(--space-sm);
+      align-items: center;
+      gap: var(--space-md);
     }
 
     .inner :global(.social-links) {
-      justify-content: flex-start;
+      justify-content: center;
     }
   }
 </style>
