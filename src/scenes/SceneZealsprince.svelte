@@ -15,7 +15,7 @@
   import { createBackdrop } from './zealsprince/backdrop'
   import { precompile } from './zealsprince/compile'
   import { byTheme, lights, preview, stage } from './zealsprince/controls.svelte'
-  import { DITHER_PIXEL, TRANSMISSION_SCALE } from './zealsprince/dials'
+  import { printPixel, TRANSMISSION_SCALE } from './zealsprince/dials'
   import { createFrame } from './zealsprince/frame'
   import { createMaterials, dressMaterials } from './zealsprince/materials'
   import { createComposer } from './zealsprince/post/composer'
@@ -62,6 +62,11 @@
   let pageHidden = $state(typeof document !== 'undefined' && document.hidden)
 
   const palette = $derived(getPalette('me', theme.current))
+
+  // Finer print on a small screen, where the specimen is only so many
+  // printed pixels across. The canvas is two screens tall, so the screen is
+  // the window's own height.
+  const pixel = $derived(printPixel($size.width, window.innerHeight))
 
   // The visit's colour, which the stage picks on mount
   const highlight = $derived(theme.current === 'dark' ? accent.dark : accent.light)
@@ -126,7 +131,8 @@
 
   // The finished render chain takes over the renderer, and hands it back
   // exactly as it found it: on teardown, and when Preview goes off in the
-  // editor. One canvas pixel per printed pixel, whatever the display.
+  // editor. One canvas pixel per printed pixel, whatever the display, set by
+  // the effect after this one.
   $effect(() => {
     if (!finished)
       return
@@ -148,7 +154,6 @@
       }
       const rendered = autoRender.current
 
-      dpr.set(1 / DITHER_PIXEL)
       canvas.style.imageRendering = 'pixelated'
       renderer.transmissionResolutionScale = TRANSMISSION_SCALE
       autoRender.set(false)
@@ -169,6 +174,11 @@
           step.rest()
       }
     })
+  })
+
+  $effect(() => {
+    if (finished)
+      dpr.set(1 / pixel)
   })
 
   // Objects let in per frame while the specimen warms up behind the veil

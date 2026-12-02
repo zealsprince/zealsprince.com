@@ -514,5 +514,13 @@ export const DITHER_INKS: { light: Ink[], dark: Ink[] } = {
 // Build: read once when the scene is made
 
 // One printed pixel, in CSS pixels. The whole frame renders at this
-// resolution, one canvas pixel per printed pixel.
+// resolution, one canvas pixel per printed pixel. A screen whose short side
+// is under SMALL_SCREEN prints finer, or a phone gets the specimen only a
+// hundred or so printed pixels across.
 export const DITHER_PIXEL = 3
+export const DITHER_PIXEL_SMALL = 2
+export const SMALL_SCREEN = 600
+
+export function printPixel(width: number, height: number): number {
+  return Math.min(width, height) < SMALL_SCREEN ? DITHER_PIXEL_SMALL : DITHER_PIXEL
+}
