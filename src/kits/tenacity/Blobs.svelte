@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Quad } from '$/lib/client/shader'
+  import { holdOnScroll } from '$/lib/client/hold'
   import { prefersReducedMotion } from '$/lib/client/motion'
   import { mountQuad } from '$/lib/client/shader'
   import { onMount } from 'svelte'
@@ -30,6 +31,9 @@
   // The field is soft everywhere, so it carries at well under screen
   // resolution. A quarter of the pixels, and nobody can tell.
   const SCALE = 0.5
+
+  // What is left of the field once the hero has gone
+  const HOLD = 0.4
 
   let canvas: HTMLCanvasElement | undefined = $state()
   let lit = $state(false)
@@ -73,45 +77,67 @@
 
     requestAnimationFrame(() => (lit = true))
 
-    // Nothing to draw while the hero is off screen or the tab is in the
-    // background
-    const seen = new IntersectionObserver(([entry]) => quad.setPaused(!entry.isIntersecting))
+    // It stops drawing once the field is down to its hold, and in a
+    // background tab. The canvas keeps its last frame either way, so the
+    // colour behind the article stays where the hero left it.
+    let held = false
+    let away = document.hidden
 
-    seen.observe(canvas)
+    const park = () => quad.setPaused(held || away)
 
-    const hidden = () => quad.setPaused(document.hidden)
+    const unhold = holdOnScroll(surface, {
+      span: 1.3,
+      floor: HOLD,
+      onchange: (_progress, _level, settled) => {
+        held = settled
+        park()
+      },
+    })
 
-    document.addEventListener('visibilitychange', hidden)
+    const visibility = () => {
+      away = document.hidden
+      park()
+    }
+
+    document.addEventListener('visibilitychange', visibility)
 
     return () => {
-      seen.disconnect()
-      document.removeEventListener('visibilitychange', hidden)
+      unhold()
+      document.removeEventListener('visibilitychange', visibility)
       quad.destroy()
     }
   })
 </script>
 
-<!-- Behind the whole hero, not just the stage cell, so a blob that drifts
-     past the deck's corner has somewhere to go. -->
+<!-- Fixed behind the page, wider than the screen so a blob that drifts
+     past the deck's corner has somewhere to go. The article panel is a
+     later sibling, so it slides over this the way it would a scene. -->
 <div class="tn-blobs" class:lit class:flat={!live} bind:this={surface} aria-hidden="true">
   <canvas bind:this={canvas}></canvas>
 </div>
 
 <style lang="scss">
-  // The hero is the containing block: the shell's stage cell is not
-  // positioned. They drift against the stage's lean, so the deck in front of
-  // them reads as nearer than they are.
+  // They drift against the stage's lean, so the deck in front of them reads
+  // as nearer than they are.
   .tn-blobs {
-    // The field covers far more of the hero than three hard-edged blobs did,
+    // The field covers far more of the page than three hard-edged blobs did,
     // and on the light page that much saturation reads through the copy
     --strength: 1;
+    --hold: 1;
 
-    position: absolute;
-    // Wider than the hero by more than the lean below can move it. The field
-    // is cut off at the canvas edge, and at inset 0 the lean drags that cut
-    // into view as a hard line down the side of the page.
-    inset: -2.5rem;
+    position: fixed;
+    // Wider than the screen by more than the lean below can move it. The
+    // field is cut off at the canvas edge, and flush with the viewport the
+    // lean drags that cut into view as a hard line down the side.
+    top: -2.5rem;
+    left: -2.5rem;
+    right: -2.5rem;
+    // Pinned, rather than an inset the phone's browser chrome moves: every
+    // canvas resize clears it until the next paint, so the field flickers
+    height: calc(100lvh + 5rem);
+    z-index: -1;
     pointer-events: none;
+    opacity: var(--hold, 1);
     translate: calc(var(--lean-x, 0) * -18px) calc(var(--lean-y, 0) * -12px);
   }
 

@@ -21,7 +21,9 @@ main[data-kit='hivecom'] {
   --border-radius: 2px;
   --measure: 66ch;
 
-  --content-surface: color-mix(in srgb, var(--color-background) 94%, transparent);
+  // Thinner than the shell's default: the nebula holds behind the article
+  // rather than fading out, and this is what lets it through
+  --content-surface: color-mix(in srgb, var(--color-background) 80%, transparent);
   --content-filter: blur(24px);
   --content-edge: 1px solid color-mix(in srgb, var(--color-link) 30%, transparent);
 }

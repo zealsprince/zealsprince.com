@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { holdOnScroll } from '$/lib/client/hold'
   import { onMount } from 'svelte'
 
   interface Star {
@@ -18,19 +19,23 @@
   interface Props {
     /** The nebula's canvas, for the stage to mount the shader on */
     shader?: HTMLCanvasElement
-    /** How much of the nebula is left, from 1 at the top of the page to 0 */
-    onfade?: (fade: number) => void
+    /** The nebula has reached the level it holds at behind the article */
+    onhold?: (settled: boolean) => void
     /** The shader is mounted and drawing, so the nebula can come up */
     lit?: boolean
   }
 
-  let { shader = $bindable(), onfade, lit = false }: Props = $props()
+  let { shader = $bindable(), onhold, lit = false }: Props = $props()
 
   // hivecom.net's HomeBackdrop: 75 stars on five parallax planes, 40% of
   // them still
   const STAR_COUNT = 75
   const STAR_TRANSFORM_THRESHOLD = 0.4
   const PLANE_MULTIPLIERS = [0, 0.225, 0.45, 0.675, 0.9]
+
+  // What the nebula keeps once the hero has gone, so the article has the
+  // same thing behind it that a page with a scene does
+  const HOLD = 0.6
 
   let backdrop: HTMLDivElement | undefined = $state()
   let planes: StarPlane[] = $state([])
@@ -58,30 +63,27 @@
     return built
   }
 
-  // The nebula dissolves over the first viewport and a half of scroll and
-  // drifts with it, the stars only drift
-  function scrolled() {
-    const y = window.scrollY
-    const fade = Math.max(0, 1 - y / ((window.innerHeight || 1) * 1.6))
-
-    backdrop?.style.setProperty('--hero-fade', `${fade}`)
-    backdrop?.style.setProperty('--hero-shift', `${y * 0.1}px`)
-    backdrop?.style.setProperty('--vertical-offset', `${y * -0.05}px`)
-    onfade?.(fade)
-  }
-
+  // The nebula dims over the first viewport and a half of scroll and drifts
+  // up as it goes, down to the level it holds at. The stars only drift, and
+  // they take that from --hold-shift in CSS.
   onMount(() => {
     planes = scatter()
-    scrolled()
 
-    window.addEventListener('scroll', scrolled, { passive: true })
+    if (!backdrop)
+      return
 
-    return () => window.removeEventListener('scroll', scrolled)
+    return holdOnScroll(backdrop, {
+      span: 1.6,
+      floor: HOLD,
+      shift: 110,
+      onchange: (_progress, _level, settled) => onhold?.(settled),
+    })
   })
 </script>
 
-<!-- Fixed behind the whole hero, HomeBackdrop's layers. The article panel
-     is a later sibling, so it slides over this the way it would a scene. -->
+<!-- Fixed behind the page, HomeBackdrop's layers. The article panel is a
+     later sibling, so it slides over this the way it would a scene, and the
+     nebula keeps shining through it. -->
 <div class="hc-backdrop" bind:this={backdrop} aria-hidden="true">
   <div class="nebula">
     <div class="nebula-fx" class:lit>
@@ -117,10 +119,9 @@
   .hc-backdrop {
     --hc-bg: #111111;
     --hc-border: #282828;
-    // The scroll handler overrides these once mounted
-    --hero-fade: 1;
-    --hero-shift: 0px;
-    --vertical-offset: 0px;
+    // holdOnScroll overrides these once mounted
+    --hold: 1;
+    --hold-shift: 0px;
 
     position: fixed;
     inset: 0;
@@ -143,7 +144,7 @@
     inset: 0;
     overflow: hidden;
     // No transition, so it tracks scroll immediately
-    opacity: var(--hero-fade, 1);
+    opacity: var(--hold, 1);
     will-change: opacity;
   }
 
@@ -160,7 +161,7 @@
     z-index: -1;
     pointer-events: none;
     // Headroom for the parallax before the canvas edge shows
-    transform: translate3d(0, var(--hero-shift, 0), 0) scale(1.4);
+    transform: translate3d(0, var(--hold-shift, 0), 0) scale(1.4);
     will-change: transform;
   }
 
@@ -186,9 +187,12 @@
   }
 
   // Vignette keeps the hero legible. The bottom fade avoids a hard band.
+  // It belongs to the hero: past it the article's own panel does that job,
+  // and the vignette would only be hiding the nebula behind it.
   .overlay {
     position: absolute;
     inset: 0;
+    opacity: calc(1 - var(--hold-progress, 0));
     background: radial-gradient(
       circle at 50% 50%,
       rgba(0, 0, 0, 0.78) 0%,
@@ -225,7 +229,7 @@
     inset: 0;
     z-index: 1;
     pointer-events: none;
-    transform: translateY(calc(var(--vertical-offset) * var(--plane-multiplier)));
+    transform: translateY(calc(var(--hold-shift, 0px) * -0.5 * var(--plane-multiplier)));
     will-change: transform;
   }
 

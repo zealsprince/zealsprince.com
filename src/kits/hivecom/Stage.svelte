@@ -66,7 +66,7 @@
 
   let leaveTimer = 0
   let reduced = false
-  let fade = 1
+  let held = false
   let background: { setPaused: (paused: boolean) => void, destroy: () => void } | undefined
   let disc: Disc = { cx: 0, cy: 0, radius: 0 }
   let area = { top: 0, bottom: 0, left: 0, right: 0 }
@@ -254,10 +254,11 @@
     heading.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
   }
 
-  // The nebula's shader has nothing to draw once it has faded out
-  function faded(next: number) {
-    fade = next
-    background?.setPaused(reduced || fade === 0)
+  // Once the nebula is down to the level it holds at, there is nothing left
+  // to animate: the canvas keeps its last frame, which is all the hold needs
+  function holding(next: boolean) {
+    held = next
+    background?.setPaused(reduced || held)
   }
 
   // ── Mount ──
@@ -305,7 +306,7 @@
       background = mountBackground(shader, { speed: 1, paused: reduced })
       nebulaLit = true
       landing = mountLandingGlobe(globeEl)
-      faded(fade)
+      holding(held)
 
       let instance: Awaited<LandingGlobe['ready']>
 
@@ -376,7 +377,7 @@
   })
 </script>
 
-<Backdrop bind:shader onfade={faded} lit={nebulaLit} />
+<Backdrop bind:shader onhold={holding} lit={nebulaLit} />
 
 <!-- Positioned against the hero itself rather than the stage cell, so the
      globe fills the hero the way LandingHeroGlobe fills hivecom.net's -->

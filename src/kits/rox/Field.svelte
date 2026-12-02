@@ -1,14 +1,17 @@
 <script lang="ts">
+  import { holdOnScroll } from '$/lib/client/hold'
   import { prefersReducedMotion } from '$/lib/client/motion'
   import { theme } from '$/lib/client/theme.svelte'
   import { onMount } from 'svelte'
 
   /**
-   * The dot field behind rox.music's hero window, with something moving
-   * through it. kit.scss paints the field itself, every dot the same dim
-   * grey, and this lights the ones a slow swell is passing over. Nothing
-   * here moves a dot: the grid is the one kit.scss drew, so the two have to
-   * agree on the 8px step and on where the first dot sits.
+   * The page's backdrop: rox.music's dot field, the accent glow behind the
+   * hero window, and a slow swell lighting the dots it passes over. Fixed,
+   * so the article has it behind them the way a page with a scene does.
+   *
+   * The dim field is a background on the layer and the lit dots are drawn
+   * here, so the two have to agree on the 8px step and on where the first
+   * dot sits.
    */
   const GRID = 8
   const HALF = GRID / 2
@@ -29,15 +32,19 @@
   // the page drawing every frame
   const FPS = 30
 
+  // What is left of the field once the hero has gone
+  const HOLD = 0.5
+
   const TAU = Math.PI * 2
 
+  let layer: HTMLDivElement | undefined = $state()
   let canvas: HTMLCanvasElement | undefined = $state()
 
   /** Set on mount, so the theme watcher below can reach the live canvas */
   let refresh: (() => void) | undefined
 
   onMount(() => {
-    if (!canvas)
+    if (!canvas || !layer)
       return
 
     const node = canvas
@@ -188,15 +195,31 @@
       }
     }
 
-    // Nothing to draw while the hero is off screen or the tab is in the
-    // background
-    const seen = new IntersectionObserver(([entry]) => run(entry.isIntersecting && !document.hidden))
+    // It stops drawing once the field is down to its hold, and in a
+    // background tab. The canvas keeps its last frame either way, so the
+    // dots it had lit stay lit.
+    let held = false
+    let away = document.hidden
 
-    seen.observe(node)
+    function tick() {
+      run(!held && !away)
+    }
 
-    const hidden = () => run(!document.hidden)
+    const unhold = holdOnScroll(layer, {
+      span: 1.1,
+      floor: HOLD,
+      onchange: (_progress, _level, settled) => {
+        held = settled
+        tick()
+      },
+    })
 
-    document.addEventListener('visibilitychange', hidden)
+    const visibility = () => {
+      away = document.hidden
+      tick()
+    }
+
+    document.addEventListener('visibilitychange', visibility)
 
     function reflow() {
       resize()
@@ -220,10 +243,10 @@
     return () => {
       refresh = undefined
       run(false)
-      seen.disconnect()
+      unhold()
       resized.disconnect()
       window.removeEventListener('resize', reflow)
-      document.removeEventListener('visibilitychange', hidden)
+      document.removeEventListener('visibilitychange', visibility)
     }
   })
 
@@ -236,20 +259,67 @@
   })
 </script>
 
-<canvas class="rx-field-live" bind:this={canvas} aria-hidden="true"></canvas>
+<!-- Fixed behind the page. The article panel is a later sibling, so it
+     slides over this the way it would a scene. -->
+<div class="rx-hold" bind:this={layer} aria-hidden="true">
+  <canvas bind:this={canvas}></canvas>
+</div>
 
 <style lang="scss">
-  // The hero is the containing block: the shell's stage cell is not
-  // positioned. Same box and the same fade as the dot field in kit.scss, so
-  // the lit dots sit exactly on the dim ones.
-  .rx-field-live {
+  .rx-hold {
+    --hold: 1;
+
+    position: fixed;
+    inset: 0;
+    // inset alone follows a phone's browser chrome, and the canvas clears on
+    // every resize, so the field would flicker as the toolbar slides away
+    height: 100lvh;
+    z-index: -1;
+    pointer-events: none;
+    opacity: var(--hold, 1);
+  }
+
+  // The dim field itself, faded out at both ends so it never meets the bar
+  // above or the article below as a hard edge
+  .rx-hold::before {
+    content: '';
     position: absolute;
     inset: 0;
-    z-index: -1;
+    background: var(--rx-dots);
+    mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 72%, transparent);
+  }
+
+  // The accent glow behind the window, on a layer of its own so it can
+  // breathe without dragging the dots around with it
+  .rx-hold::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 45% at 50% 46%, color-mix(in srgb, var(--rx-accent) 16%, transparent), transparent 70%);
+    animation: rx-breathe 23s ease-in-out infinite;
+  }
+
+  // Same box and the same fade as the field behind it, so the lit dots sit
+  // exactly on the dim ones
+  canvas {
+    position: absolute;
+    inset: 0;
     display: block;
     width: 100%;
     height: 100%;
-    pointer-events: none;
     mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 72%, transparent);
+  }
+
+  @keyframes rx-breathe {
+    50% {
+      opacity: 0.68;
+      scale: 1.07;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rx-hold::after {
+      animation: none;
+    }
   }
 </style>

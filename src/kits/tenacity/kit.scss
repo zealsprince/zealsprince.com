@@ -40,7 +40,9 @@ main[data-kit='tenacity'] {
   --heading-transform: none;
   --heading-tracking: -0.02em;
 
-  --content-surface: color-mix(in srgb, var(--color-background) 90%, transparent);
+  // Thinner than the shell's default: the blobs hold behind the article
+  // rather than stopping with the hero, and this is what lets them through
+  --content-surface: color-mix(in srgb, var(--color-background) 82%, transparent);
   --content-filter: blur(28px);
   --content-edge: 1px solid var(--tn-line);
 
