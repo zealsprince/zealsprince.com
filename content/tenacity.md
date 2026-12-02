@@ -73,15 +73,15 @@ Its headline number was the effective savings rate, one percentage for the retur
 These are the people I built it with.
 
 ::tenacity-team{people: [
-{name: 'Jan Dolanský', text: 'Front end, both apps. Most of the interface code is his.', linkedin: 'https://www.linkedin.com/in/jan-dolansky', site: 'https://dolansky.dev/'},
-{name: 'Patrick Schaldenbrand', text: 'The data pipeline: Athena, the SQL under it, and a large share of the Lambdas and Terraform.', linkedin: 'https://www.linkedin.com/in/patrick-schaldenbrand'},
-{name: 'Aaron Lake', text: 'Infrastructure, operations and security. Most of the Terraform.', linkedin: 'https://www.linkedin.com/in/aaron-lake'},
-{name: 'Ian Naughton', text: 'ETL, exports and the Azure cost pipeline.', linkedin: 'https://www.linkedin.com/in/ian-naughton-b1749682'},
-{name: 'Jokum Hermenau', text: 'The Cloud Custodian fork, the Jira integration and a lot of SQL.', linkedin: 'https://www.linkedin.com/in/jokum-hermenau'},
-{name: 'Irene Bratsis', text: 'Product Manager, working alongside me as the product matured after the seed round.', linkedin: 'https://www.linkedin.com/in/irenebratsis'},
-{name: 'Licheng Zhu', text: 'UI and UX of the product, brought in after the seed round.', linkedin: 'https://www.linkedin.com/in/lichengzhu'},
 {name: 'Jason Yaeger', text: 'CEO, and the FinOps knowledge the savings queries came from.', linkedin: 'https://www.linkedin.com/in/jasonyaeger'},
 {name: 'Nick Lumsden', text: "CTO, and the one who ran the company's operations.", linkedin: 'https://www.linkedin.com/in/nicklumsden'},
-{name: 'Steve LaChance', text: 'CMO, who joined later on.', linkedin: 'https://www.linkedin.com/in/stevenlachance'},
-{name: 'Rilee Smith', text: 'Communications and social media, under Steve.', linkedin: 'https://www.linkedin.com/in/rileejsmith'}
+{name: 'Aaron Lake', text: 'Infrastructure, operations and security. Most of the Terraform.', linkedin: 'https://www.linkedin.com/in/aaron-lake'},
+{name: 'Steve LaChance', text: 'CMO. Led our sales and advertising, and built the online funnel.', linkedin: 'https://www.linkedin.com/in/stevenlachance'},
+{name: 'Jan Dolanský', text: 'Front end, both apps. Most of the interface code is his.', linkedin: 'https://www.linkedin.com/in/jan-dolansky', site: 'https://dolansky.dev/'},
+{name: 'Patrick Schaldenbrand', text: 'The data pipeline: Athena, the SQL under it, and a large share of the Lambdas and Terraform.', linkedin: 'https://www.linkedin.com/in/patrick-schaldenbrand'},
+{name: 'Jokum Hermenau', text: 'The Cloud Custodian fork, the Jira integration and a lot of SQL.', linkedin: 'https://www.linkedin.com/in/jokum-hermenau'},
+{name: 'Ian Naughton', text: 'ETL, exports and the Azure cost pipeline.', linkedin: 'https://www.linkedin.com/in/ian-naughton-b1749682'},
+{name: 'Rilee Smith', text: 'Communications and social media, under Steve.', linkedin: 'https://www.linkedin.com/in/rileejsmith'},
+{name: 'Irene Bratsis', text: 'Product Manager, working alongside me as the product matured after the seed round.', linkedin: 'https://www.linkedin.com/in/irenebratsis'},
+{name: 'Licheng Zhu', text: 'UI and UX of the product, brought in after the seed round.', linkedin: 'https://www.linkedin.com/in/lichengzhu'}
 ]}::
