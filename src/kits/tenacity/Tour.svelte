@@ -59,7 +59,7 @@
 
 </script>
 
-<section class="tour {tour.mark}" data-width="wide" use:reveal>
+<section class="tour {tour.mark} tn-field" data-width="wide" use:reveal>
   <header>
     <p class="product">
       <Mark product={tour.mark} />
@@ -133,10 +133,16 @@
   .tour {
     --product: var(--tn-pink);
 
+    // The band kit.scss paints behind the block takes the product's own
+    // colour, so CTRL's stretch of page runs pink and AI's runs purple
+    --tn-near: var(--product);
+    --tn-far: var(--tn-blue);
+
     margin-block: var(--space-lg) var(--space-xl);
 
     &.ai {
       --product: var(--tn-ai);
+      --tn-far: var(--tn-violet);
     }
   }
 

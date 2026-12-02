@@ -20,7 +20,7 @@
   const { people }: Props = $props()
 </script>
 
-<ul class="team" data-width="wide" use:reveal>
+<ul class="team tn-field" data-width="wide" use:reveal>
   {#each people as person (person.name)}
     <li>
       <strong>{person.name}</strong>
@@ -47,6 +47,9 @@
 
 <style lang="scss">
   .team {
+    --tn-near: var(--tn-violet);
+    --tn-far: var(--tn-cyan);
+
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
     gap: var(--space-sm);

@@ -2,6 +2,7 @@
   import type { StageProps } from '$/lib/kits'
   import { prefersReducedMotion } from '$/lib/client/motion'
   import { onMount } from 'svelte'
+  import Blobs from './Blobs.svelte'
   import { IMG } from './screens'
 
   const { frontmatter }: StageProps = $props()
@@ -29,6 +30,7 @@
   const EASE = 0.08
 
   let stage: HTMLElement | undefined = $state()
+  let blobs: HTMLElement | undefined = $state()
 
   onMount(() => {
     if (prefersReducedMotion() || !stage)
@@ -39,12 +41,16 @@
     const lean = { x: 0, y: 0 }
     let frame = 0
 
+    // The field sits outside the stage box, so it takes the lean of its own
+    // rather than inheriting it
     function settle() {
       lean.x += (target.x - lean.x) * EASE
       lean.y += (target.y - lean.y) * EASE
 
-      node.style.setProperty('--lean-x', lean.x.toFixed(3))
-      node.style.setProperty('--lean-y', lean.y.toFixed(3))
+      for (const el of [node, blobs]) {
+        el?.style.setProperty('--lean-x', lean.x.toFixed(3))
+        el?.style.setProperty('--lean-y', lean.y.toFixed(3))
+      }
 
       const moving = Math.abs(target.x - lean.x) > 0.002 || Math.abs(target.y - lean.y) > 0.002
       frame = moving ? requestAnimationFrame(settle) : 0
@@ -84,19 +90,14 @@
   })
 </script>
 
+<Blobs bind:surface={blobs} />
+
 <div
   bind:this={stage}
   class="stage-tenacity"
   role="img"
   aria-label={`${frontmatter.heading ?? 'Tenacity'}: the CTRL home dashboard, with its compliance heatmap and a Tenacity AI cost report behind it.`}
 >
-  <!-- The gradient blobs CTRL drew behind its sign-up and home pages -->
-  <div class="blobs" aria-hidden="true">
-    <span class="blob one"></span>
-    <span class="blob two"></span>
-    <span class="blob three"></span>
-  </div>
-
   <div class="deck" aria-hidden="true">
     {#each CARDS as card, index (card.image)}
       <div class="card {card.place}" style:--order={index}>
@@ -130,65 +131,6 @@
     height: var(--stage-height);
     max-height: var(--stage-height);
     perspective: 1600px;
-  }
-
-  // ── Blobs ──
-  // They drift against the lean, so the deck reads as sitting in front
-  .blobs {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    translate: calc(var(--lean-x) * -18px) calc(var(--lean-y) * -12px);
-  }
-
-  .blob {
-    position: absolute;
-    border-radius: 58% 42% 47% 53% / 46% 55% 45% 54%;
-    animation: morph 18s ease-in-out infinite alternate;
-  }
-
-  .one {
-    top: 2%;
-    right: 4%;
-    width: min(40vw, 34rem);
-    aspect-ratio: 1.15;
-    background: linear-gradient(135deg, #7c8cf8, #3f8ff5 55%, #5fe3d4);
-  }
-
-  .two {
-    bottom: 4%;
-    left: 5%;
-    width: min(28vw, 23rem);
-    aspect-ratio: 1;
-    background: linear-gradient(150deg, var(--tn-pink), var(--tn-purple));
-    animation-duration: 23s;
-    animation-delay: -8s;
-  }
-
-  .three {
-    top: 9%;
-    left: 27%;
-    width: min(11vw, 8rem);
-    aspect-ratio: 1.1;
-    background: linear-gradient(135deg, var(--tn-magenta), var(--tn-violet));
-    animation-duration: 14s;
-    animation-delay: -3s;
-  }
-
-  @keyframes morph {
-    0% {
-      border-radius: 58% 42% 47% 53% / 46% 55% 45% 54%;
-      rotate: -4deg;
-    }
-
-    50% {
-      border-radius: 44% 56% 61% 39% / 57% 41% 59% 43%;
-    }
-
-    100% {
-      border-radius: 63% 37% 42% 58% / 40% 62% 38% 60%;
-      rotate: 7deg;
-    }
   }
 
   // ── The deck ──
@@ -270,23 +212,9 @@
     .right {
       transform: translate3d(5%, 66%, -120px) scale(0.9);
     }
-
-    .one {
-      width: 62vw;
-    }
-
-    .two {
-      width: 46vw;
-    }
-
-    .three {
-      width: 18vw;
-      left: 8%;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .blob,
     .deck,
     .card {
       animation: none;

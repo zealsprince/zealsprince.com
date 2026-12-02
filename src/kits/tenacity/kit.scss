@@ -73,6 +73,28 @@ main[data-kit='tenacity'] {
     position: relative;
     z-index: 1;
   }
+
+  // The hero's blobs again, standing still and much quieter, as a band
+  // behind a block further down. It runs the full width of the screen and
+  // fades out top and bottom, so the brand colour comes back a few times on
+  // the way down instead of stopping where the hero does. A block picks its
+  // own pair out of the ramp with --tn-near and --tn-far.
+  .tn-field {
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -4rem calc(50% - 50vw);
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 30% 58% at 12% 44%, color-mix(in srgb, var(--tn-near, var(--tn-pink)) 38%, transparent), transparent 70%),
+        radial-gradient(ellipse 28% 52% at 86% 60%, color-mix(in srgb, var(--tn-far, var(--tn-blue)) 34%, transparent), transparent 70%),
+        radial-gradient(ellipse 20% 36% at 54% 14%, color-mix(in srgb, var(--tn-violet) 22%, transparent), transparent 72%);
+      mask-image: linear-gradient(to bottom, transparent, #000 24%, #000 76%, transparent);
+    }
+  }
 }
 
 :root.light main[data-kit='tenacity'] {
