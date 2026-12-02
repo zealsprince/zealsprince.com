@@ -8,8 +8,10 @@
   }
 
   interface Mod {
+    /** Not shown. It names the picture, and the link when there is one. */
     name: string
     image: string
+    href?: string
   }
 
   interface Studio {
@@ -63,8 +65,9 @@
         <ul class="mods">
           {#each mods as mod (mod.name)}
             <li>
-              <img src={mod.image} alt="" width="96" height="96" loading="lazy" decoding="async" />
-              <span>{mod.name}</span>
+              <svelte:element this={mod.href ? 'a' : 'span'} class="mod" href={mod.href}>
+                <img src={mod.image} alt={mod.name} width="96" height="96" loading="lazy" decoding="async" />
+              </svelte:element>
             </li>
           {/each}
         </ul>
@@ -187,31 +190,37 @@
 
   .mods {
     display: flex;
-    gap: var(--space-md);
+    gap: var(--space-xs);
     margin: 0;
     padding: 0;
     list-style: none;
 
     li {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: var(--space-2xs);
       margin: 0;
     }
 
     img {
+      display: block;
       width: 4.5rem;
       height: 4.5rem;
-      border-radius: 0.9rem;
+      border-radius: var(--border-radius);
+    }
+  }
+
+  .mod {
+    display: block;
+  }
+
+  a.mod {
+    transition: translate 0.2s ease;
+
+    &:hover {
+      translate: 0 -2px;
     }
 
-    span {
-      font-size: 0.8rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--me-pencil);
+    &:focus-visible {
+      outline: 2px solid var(--color-link);
+      outline-offset: 3px;
     }
   }
 

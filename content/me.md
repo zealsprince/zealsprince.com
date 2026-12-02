@@ -58,7 +58,7 @@ gallery:
         alt: A horned figure hanging in a red cavern over a small figure standing in white fire
 ---
 
-::me-letter{notes: [{at: 2, text: 'Good digital hygiene, I suppose.'}, {at: 3, text: 'Catlinman, 2013 to 2020', href: '/catlinman/'}], cta: {label: 'See the Catlinman years', href: '/catlinman/'}}
+::me-letter{cta: {label: 'See the Catlinman years', href: '/catlinman/'}}
 zealsprince is my primary online handle, and generally a more recognisable name than my real one. It covers my game development, modding, art and community work.
 
 There is obvious overlap between my professional and personal work, but I keep them apart. zealsprince is where I experiment, try things that might not work, and run the more casual projects, especially around games and online communities.
@@ -66,7 +66,7 @@ There is obvious overlap between my professional and personal work, but I keep t
 It is not the handle I have always used. A lot of my older work sits under [Catlinman](/catlinman/), which I retired in 2020.
 ::
 
-::me-games{title: 'Game Development', kicker: 'Indie games, jams and modding', lede: 'The best place I know to test an idea quickly.', figure: {value: '3.4M', label: 'Lethal Company mod downloads', href: '/lethal-company/'}, mods: [{name: 'Locker', image: '/img/lethal-company/locker.png'}, {name: 'Malfunctions', image: '/img/lethal-company/malfunctions.png'}], credits: {heading: 'Professionally, testing and feedback cycles with indie developers at', studios: [{name: 'Mojang Studios', logo: '/img/me/studios/mojang.svg', ratio: 4.23}, {name: 'Klei Entertainment', logo: '/img/me/studios/klei.svg', ratio: 0.65}, {name: 'Oxeye Game Studio', logo: '/img/me/studios/oxeye.webp', ratio: 0.99}]}}
+::me-games{title: 'Game Development', kicker: 'Indie games, jams and modding', lede: 'The best place I know to test an idea quickly.', figure: {value: '3.4M', label: 'Lethal Company mod downloads', href: '/lethal-company/'}, mods: [{name: 'Locker', image: '/img/lethal-company/locker.png', href: '/lethal-company/'}, {name: 'Malfunctions', image: '/img/lethal-company/malfunctions.png', href: '/lethal-company/'}], credits: {heading: 'Professionally, testing and feedback cycles with indie developers at', studios: [{name: 'Mojang Studios', logo: '/img/me/studios/mojang.svg', ratio: 4.23}, {name: 'Klei Entertainment', logo: '/img/me/studios/klei.svg', ratio: 0.65}, {name: 'Oxeye Game Studio', logo: '/img/me/studios/oxeye.webp', ratio: 0.99}]}}
 My interest is in the indie scene: the creative freedom, the community around it, and how many disciplines a small team has to touch.
 
 I still turn up to game jams, but these days the bulk of it is modding existing games. It is a fast way to learn, and the work reaches people immediately. There is a good chance you have run into one of my [Lethal Company](/lethal-company/) mods without knowing it.
