@@ -247,12 +247,14 @@
     left: calc(-1 * var(--reach));
     padding: calc(var(--reach) + 2rem + var(--space-md)) 0 var(--space-md) var(--reach);
     z-index: 25;
-    /* A definite width is what makes the columns equal. Sized in max-content
-       the tracks take their own content width, so the rule under each label
-       came out a different length in every column. */
-    width: min(46rem + var(--reach), calc(100vw - var(--space-xl) + var(--reach)));
+    /* Every column is as wide as the widest label in any of them, so the rules
+       under the labels match and no label runs into the next column. Equal
+       1fr tracks in a max-content grid all take the largest one's width. */
+    width: max-content;
+    max-width: calc(100vw - var(--space-xl) + var(--reach));
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
     gap: var(--space-lg) var(--space-xl);
     align-items: start;
   }
@@ -287,7 +289,9 @@
     color: var(--color-primary);
     text-decoration: none;
     letter-spacing: 0.03em;
-    font-size: var(--font-size-md);
+    /* Grows with the window, so a wide screen gets bigger labels and three
+       columns of "Lethal Company" still fit at the narrow end */
+    font-size: clamp(1.4rem, (100vw - 240px) / 30, 2.5rem);
     line-height: 1.25;
     padding: var(--space-3xs) 0;
     /* Labels are short by design. Letting them wrap produced ragged two-line
@@ -319,12 +323,17 @@
     color: var(--color-text);
   }
 
+  /* Too narrow for three across, so the columns wrap, each wide enough for
+     the longest label at this size */
   @media (max-width: vars.$breakpoint-lg) {
     .nav-link {
       font-size: calc(var(--font-size-md) * 0.8);
     }
 
     .nav-list {
+      width: min(46rem + var(--reach), calc(100vw - var(--space-xl) + var(--reach)));
+      grid-auto-flow: row;
+      grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr));
       gap: var(--space-md) var(--space-xl);
     }
   }
