@@ -1,4 +1,6 @@
 <script lang="ts">
+  import type { Slide } from '$types/Slide'
+  import Slideshow from '$/components/Slideshow.svelte'
   import { reveal } from '$/lib/client/reveal'
   import { onMount } from 'svelte'
   import { WALL } from './data'
@@ -13,6 +15,30 @@
   let wall: HTMLElement
   let lit = $state(false)
 
+  const slides: Slide[] = WALL.map(piece => ({
+    src: piece.full,
+    alt: piece.name,
+    title: piece.name,
+    year: piece.year,
+    width: piece.width,
+    height: piece.height,
+  }))
+
+  let open = $state(false)
+  let index = $state(0)
+
+  // A drag that pans the wall ends on a piece, and that release is not a
+  // click on it
+  let dragged = false
+
+  function show(at: number) {
+    if (dragged)
+      return
+
+    index = at
+    open = true
+  }
+
   // Mouse drag pans the wall. Touch and trackpads already scroll it natively,
   // so they are left alone.
   let drag: { x: number, left: number, moved: number } | undefined
@@ -25,6 +51,7 @@
 
     cancelAnimationFrame(glide)
     drag = { x: event.clientX, left: wall.scrollLeft, moved: 0 }
+    dragged = false
     velocity = 0
   }
 
@@ -41,8 +68,10 @@
     velocity = wall.scrollLeft - before
     drag.moved = Math.max(drag.moved, Math.abs(dx))
 
-    if (drag.moved > 4)
+    if (drag.moved > 4) {
+      dragged = true
       wall.setPointerCapture(event.pointerId)
+    }
   }
 
   function onPointerUp() {
@@ -83,17 +112,19 @@
     onpointerleave={() => (lit = false)}
   >
     <div class="row">
-      {#each WALL as piece (piece.file)}
+      {#each WALL as piece, at (piece.file)}
         <figure style:aspect-ratio="{piece.width} / {piece.height}">
-          <img
-            src={piece.file}
-            alt={piece.name}
-            width={piece.width}
-            height={piece.height}
-            loading="lazy"
-            decoding="async"
-            draggable="false"
-          />
+          <button type="button" class="open" onclick={() => show(at)} aria-haspopup="dialog" aria-label="Open {piece.name}">
+            <img
+              src={piece.file}
+              alt={piece.name}
+              width={piece.width}
+              height={piece.height}
+              loading="lazy"
+              decoding="async"
+              draggable="false"
+            />
+          </button>
           <figcaption><span>{piece.year}</span> {piece.name}</figcaption>
         </figure>
       {/each}
@@ -104,6 +135,8 @@
     </div>
   </div>
 </section>
+
+<Slideshow {slides} bind:open bind:index label="Cover art, artwork and renders" />
 
 <style lang="scss">
   .wall-block {
@@ -145,6 +178,23 @@
     box-shadow: 0 10px 24px rgba(40, 30, 10, 0.18);
   }
 
+  // The whole piece is the button, so the caption laid over it stays a plain
+  // caption and a click anywhere on the picture opens it
+  .open {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: inherit;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-link);
+      outline-offset: -2px;
+    }
+  }
+
   img {
     display: block;
     width: 100%;
@@ -161,6 +211,7 @@
   figcaption {
     position: absolute;
     inset: auto 0 0;
+    pointer-events: none;
     padding: var(--space-lg) var(--space-xs) var(--space-2xs);
     background: linear-gradient(to top, rgba(13, 13, 13, 0.9), transparent);
     color: var(--cat-film-text);

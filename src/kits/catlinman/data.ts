@@ -35,24 +35,36 @@ export const REEL: Clip[] = [
 export interface Piece {
   name: string
   year: string
+  /** The 480 wide thumbnail on the wall */
   file: string
+  /** The bigger copy the slideshow opens, up to 1600 on its long side */
+  full: string
   width: number
   height: number
 }
 
 function piece(name: string, year: string, file: string, width: number, height: number): Piece {
-  return { name, year, file: `${IMG}/wall/${file}.webp`, width, height }
+  return { name, year, file: `${IMG}/wall/${file}.webp`, full: `${IMG}/wall/full/${file}.webp`, width, height }
 }
 
-// One of each kind of thing from the gallery, picked to look unlike each
-// other. The thumbnails are 480 wide, height follows the original.
+// Newest first, from the gallery on catlinman.com, picked to look unlike each
+// other. Width and height are the thumbnail's, which keeps the original's
+// shape.
 export const WALL: Piece[] = [
+  piece('Dex Arson X Incandescent, Of Light And Fire', '2018', 'of_light_and_fire', 480, 480),
+  piece('Jan Dolansky, Endless Inside Soundtrack', '2018', 'endless_inside', 480, 480),
+  piece('The Tech Thieves, What\'s Love (Dex Arson Remix)', '2018', 'whats_love', 480, 480),
   piece('Chantaro, Apex Nine', '2018', 'chantaro_apex_nine', 480, 480),
-  piece('Feralfire', '2014', 'artwork_feralfire', 480, 480),
+  piece('Takeshi Watanabe, Fallin\' Angel (Chantaro Remix)', '2018', 'fallin_angel', 480, 480),
+  piece('Jan Dolansky, Delightful', '2018', 'delightful', 480, 480),
+  piece('Dead Prayer', '2017', 'dead_prayer', 480, 854),
   piece('Bossfight, Elevatia (Meganeko Remix)', '2017', 'bossfight_elevatia_meganeko_remix', 480, 480),
-  piece('Interior Architecture Study', '2014', 'interior_room', 480, 631),
-  piece('Jan Dolansky, Gazing Beyond', '2015', 'jan_dolansky_gazing_beyond', 480, 480),
+  piece('Strong Independent Woman', '2017', 'strong_independent_woman', 480, 240),
+  piece('Rocket League, Dominus Lightwave Wallpaper', '2017', 'dominus_lightwave', 480, 201),
   piece('World Incision', '2016', 'world_incision', 480, 480),
   piece('Technicolour Jungle EP', '2016', 'technicolour_jungle_ep_cover', 480, 480),
+  piece('Jan Dolansky, Gazing Beyond', '2015', 'jan_dolansky_gazing_beyond', 480, 480),
   piece('Jan Dolanský, Fight or Flight', '2015', 'jandolansky_fof', 480, 480),
+  piece('Feralfire', '2014', 'artwork_feralfire', 480, 480),
+  piece('Interior Architecture Study', '2014', 'interior_room', 480, 631),
 ]
