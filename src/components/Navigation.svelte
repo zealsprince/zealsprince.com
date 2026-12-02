@@ -80,6 +80,7 @@
     class="nav-link {isActive(item.slug) ? 'active' : ''} {child ? 'child' : ''}"
     href={pagePath(item.slug)}
     aria-current={isActive(item.slug) ? 'page' : undefined}
+    data-label={label(item)}
     onclick={(e) => {
       e.preventDefault()
       navTo(item.slug)
@@ -284,6 +285,8 @@
   }
 
   .nav-link {
+    --hover-tracking: 0.07em;
+
     position: relative;
     display: block;
     color: var(--color-primary);
@@ -305,7 +308,19 @@
   .nav-link:hover,
   .nav-link:focus-visible {
     color: var(--color-link) !important;
-    letter-spacing: 0.07em;
+    letter-spacing: var(--hover-tracking);
+  }
+
+  /* The label again at the hover's tracking, taking width and nothing else.
+     Every column is as wide as the widest label, so without the room held
+     for it, hovering that label widened all of them. */
+  .nav-link::after {
+    content: attr(data-label);
+    display: block;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    letter-spacing: var(--hover-tracking);
   }
 
   /* Colour alone marks the current page. The leading dot read as a stray
