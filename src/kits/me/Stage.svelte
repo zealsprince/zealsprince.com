@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { StageProps } from '$/lib/kits'
   import { theme } from '$/lib/client/theme.svelte'
+  import { SCENE_TEXTURES } from '$/scenes/zealsprince/dials'
   import { onMount } from 'svelte'
   import { accent, pickAccent } from './accent.svelte'
   import { drag, DRAG, frame, nudge, turn, view } from './crystal.svelte'
@@ -103,6 +104,24 @@
     event.preventDefault()
   }
 </script>
+
+<!-- The scene only asks for its textures once it mounts, well after the
+     page has loaded. Asked for here they come in alongside the script. The
+     crossorigin has to match three's loader, or each one downloads twice. -->
+<svelte:head>
+  {#each SCENE_TEXTURES as href (href)}
+    <link rel="preload" as="image" type="image/webp" {href} crossorigin="anonymous" />
+  {/each}
+
+  <!-- The still the canvas fades up on, so it is there for the first paint.
+       A media query can't see the theme the page picked, only the system's,
+       which is the theme unless the visitor chose the other one. Then the
+       stylesheet asks for theirs a moment later. -->
+  {#each ['dark', 'light'] as mode (mode)}
+    <link rel="preload" as="image" type="image/webp" href="/img/me/still-{mode}-tall.webp" media="(orientation: portrait) and (prefers-color-scheme: {mode})" />
+    <link rel="preload" as="image" type="image/webp" href="/img/me/still-{mode}-wide.webp" media="(orientation: landscape) and (prefers-color-scheme: {mode})" />
+  {/each}
+</svelte:head>
 
 <div
   bind:this={layer}

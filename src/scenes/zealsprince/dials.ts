@@ -328,6 +328,10 @@ export const PETAL_SHEET = '/img/me/petals.webp'
 export const LEAF_SHEET = '/img/me/leaves.webp'
 export const CENTRE_SHEET = '/img/me/centres.webp'
 
+// Every image the specimen waits on before it is revealed. The page asks for
+// them in its head, so they arrive while the script is still loading.
+export const SCENE_TEXTURES = [PETAL_SHEET, LEAF_SHEET, CENTRE_SHEET, ROCK_TEXTURE, MOSS_TEXTURE]
+
 // Grid tiles are [column, row], row 0 at the top of the sheet. Petals
 // and leaves are 3 by 3, centres 2 by 2. TILE_INSET is the share of a
 // tile trimmed off each edge.

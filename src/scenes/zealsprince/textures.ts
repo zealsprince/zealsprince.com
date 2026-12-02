@@ -5,7 +5,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { CENTRE_SHEET, LEAF_SHEET, MOSS_TEXTURE, PETAL_SHEET, ROCK_TEXTURE } from './dials'
 
 // Every texture loads straight away, and the reveal waits on all of them, so
-// nothing pops in after the veil lifts. A texture that fails comes back
+// nothing pops in after the canvas fades up. A texture that fails comes back
 // undefined and its surface keeps its plain tint.
 export function loadTextures(renderer: WebGLRenderer): Promise<Textures> {
   const loader = new TextureLoader()

@@ -73,10 +73,10 @@ export function createFrame(context: Context) {
   // Seconds of motion so far. Frozen under reduced motion.
   let time = 0
 
-  // The specimen stays hidden behind the backdrop until its shaders are
-  // compiled, then the veil fades off it
+  // Nothing moves until the specimen is revealed, so the frame the canvas
+  // fades in on is the same frame however long the load took, and it starts
+  // from the still that stood in for it
   let ready = false
-  let veilFade = 1
 
   const LANTERN_AT = new Vector3()
 
@@ -94,38 +94,9 @@ export function createFrame(context: Context) {
   const drawingBuffer = new Vector2()
   const framed = { width: 0, height: 0, screens: 0 }
 
-  function fadeVeil(delta: number) {
-    if (veilFade <= 0)
-      return
-
-    veilFade = Math.max(0, veilFade - delta / stage.fadeIn)
-    backdrop.veilMaterial.uniforms.uVeil.value = veilFade * veilFade * (3 - 2 * veilFade)
-
-    if (veilFade === 0)
-      backdrop.veil.visible = false
-  }
-
-  // The veil fades off the specimen in the viewer. Previewing in the editor
-  // the specimen is already showing, so it goes straight to ready.
-  function reveal(withVeil = true) {
+  function reveal() {
     ready = true
     lastSettled = ''
-
-    if (withVeil && !reduced) {
-      backdrop.veil.visible = true
-    }
-    else {
-      veilFade = 0
-      backdrop.veil.visible = false
-    }
-
-    invalidate()
-  }
-
-  // The veil up and solid, with the specimen drawing behind it and nothing
-  // fading yet. For the frames in which it is let in piece by piece.
-  function cover() {
-    backdrop.veil.visible = true
     invalidate()
   }
 
@@ -149,7 +120,6 @@ export function createFrame(context: Context) {
     for (const glint of glints)
       glint.sprite.visible = false
 
-    backdrop.veil.visible = false
     animateGarden(animated, 0, 1)
     invalidate()
   }
@@ -198,7 +168,9 @@ export function createFrame(context: Context) {
     const progress = scrolled * scrolled * (3 - 2 * scrolled)
     const away = !view.visible
 
-    if (!reduced)
+    const running = ready && !reduced
+
+    if (running)
       backdropClock += delta * backdropDials.speed * lerp(1, backdropDials.scrollSlow, progress)
 
     backdropMaterial.uniforms.uTime.value = backdropClock
@@ -219,7 +191,7 @@ export function createFrame(context: Context) {
       for (const glint of glints)
         glint.sprite.visible = false
 
-      if (!reduced)
+      if (running)
         time += delta
 
       sinceBackdrop += delta
@@ -288,7 +260,7 @@ export function createFrame(context: Context) {
     targetYaw += input.yaw
     targetPitch = clamp(targetPitch + input.pitch, -0.7, 0.7)
 
-    if (!reduced) {
+    if (running) {
       if (turn.held) {
         velocity = lerp(velocity, delta ? input.yaw / delta : 0, 0.35)
       }
@@ -366,15 +338,11 @@ export function createFrame(context: Context) {
 
     animateGarden(animated, time, fit)
 
-    if (ready) {
-      if (refs.crystalMeshes[0])
-        placeGlints(parts.glints.glints, refs.crystalMeshes[0], camera, fit, time, look.mode, reduced, crystalDials, lights.key)
-
-      fadeVeil(delta)
-    }
+    if (ready && refs.crystalMeshes[0])
+      placeGlints(parts.glints.glints, refs.crystalMeshes[0], camera, fit, time, look.mode, reduced, crystalDials, lights.key)
 
     invalidate()
   }
 
-  return { step, reveal, cover, rest }
+  return { step, reveal, rest }
 }

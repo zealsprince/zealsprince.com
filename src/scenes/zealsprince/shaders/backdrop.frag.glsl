@@ -13,9 +13,6 @@ uniform float uBody;
 uniform vec3 uEdge;
 uniform float uInvert;
 
-#ifdef VEIL
-  uniform float uVeil;
-#endif
 uniform vec3 uHues[HUES];
 
 varying vec2 vUv;
@@ -99,10 +96,5 @@ void main() {
   float caught = steep * lit * lit * lit * uRim;
   colour = colour * max(1.0 + lightSign * caught, 0.0) + uEdge * caught;
 
-  // The veil is this same backdrop drawn over the specimen, fading off it
-  #ifdef VEIL
-    gl_FragColor = vec4(colour, uVeil);
-  #else
-    gl_FragColor = vec4(colour, 1.0);
-  #endif
+  gl_FragColor = vec4(colour, 1.0);
 }

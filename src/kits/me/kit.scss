@@ -76,6 +76,26 @@ main[data-kit='me'] {
     }
   }
 
+  // The frame the canvas fades up on, shipped with the page so the hero
+  // never sits empty while the scene loads. It is the scene's own first
+  // frame, soft and in the page's two inks, so the canvas brings the detail
+  // and the visit's colour when it arrives. scripts/stills.mjs makes them.
+  .scene::before {
+    content: '';
+    position: absolute;
+
+    // The first of the canvas's two screens
+    inset: 0 0 50%;
+    background: var(--me-still) center / cover no-repeat;
+    pointer-events: none;
+  }
+
+  // The scene's container paints the page colour, which would cover the
+  // still the moment it mounts
+  .threalte-container {
+    background: none;
+  }
+
   .markdown {
     line-height: 1.75;
   }
@@ -90,4 +110,21 @@ main[data-kit='me'] {
 :root.dark main[data-kit='me'] {
   --me-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.95 0 0 0 0 0.8 0 0 0 0 0.55 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --me-pencil: #a8957a;
+}
+
+// One still per theme, and one for each way round the screen
+:root.dark main[data-kit='me'] {
+  --me-still: url('/img/me/still-dark-wide.webp');
+
+  @media (orientation: portrait) {
+    --me-still: url('/img/me/still-dark-tall.webp');
+  }
+}
+
+:root.light main[data-kit='me'] {
+  --me-still: url('/img/me/still-light-wide.webp');
+
+  @media (orientation: portrait) {
+    --me-still: url('/img/me/still-light-tall.webp');
+  }
 }

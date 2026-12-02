@@ -58,7 +58,6 @@
   let post: Post | undefined = $state.raw()
   let environment: Texture | undefined
   let shown = $state(editor)
-  let drawn = true
   let pageHidden = $state(typeof document !== 'undefined' && document.hidden)
 
   const palette = $derived(getPalette('me', theme.current))
@@ -109,12 +108,6 @@
     }
 
     post.render(size.current.width, size.current.height, renderer.getPixelRatio())
-
-    // The canvas waits unseen for this, its first frame, and fades up from it
-    if (!drawn) {
-      drawn = true
-      renderer.domElement.style.opacity = '1'
-    }
   }, { stage: renderStage, autoInvalidate: false })
 
   // The backdrop stays alive behind the article; the frame drops to the
@@ -144,11 +137,10 @@
       const opacityBefore = canvas.style.opacity
       const transitionBefore = canvas.style.transition
 
-      // The backdrop used to appear whole the moment the scene first drew,
-      // over a page that had been sitting plain. It fades up instead. The
-      // editor keeps its canvas as it is.
+      // The canvas draws unseen while the specimen warms up, over the still
+      // the page shipped with, and fades up once it is whole. The editor
+      // keeps its canvas as it is.
       if (!editor) {
-        drawn = false
         canvas.style.opacity = '0'
         canvas.style.transition = reduced ? 'none' : `opacity ${stage.fadeIn}s ease`
       }
@@ -159,7 +151,7 @@
       autoRender.set(false)
 
       if (editor)
-        step.reveal(false)
+        step.reveal()
 
       invalidate()
 
@@ -181,7 +173,7 @@
       dpr.set(1 / pixel)
   })
 
-  // Objects let in per frame while the specimen warms up behind the veil
+  // Objects let in per frame while the specimen warms up unseen
   const WARM_BATCH = 5
 
   async function prepare(textures: Promise<Textures>) {
@@ -236,10 +228,9 @@
           return
 
         // The first frame that draws the specimen uploads every buffer it
-        // has, which is one long block. Behind the solid veil it is let in a
-        // few objects a frame instead. Under reduced motion there is no veil
-        // to do it behind.
-        if (!reduced && refs.rig) {
+        // has, which is one long block. While the canvas is still unseen it
+        // is let in a few objects a frame instead.
+        if (refs.rig) {
           const drawn: Object3D[] = []
 
           refs.rig.traverse((object) => {
@@ -251,7 +242,6 @@
             object.visible = false
 
           shown = true
-          step.cover()
 
           for (let from = 0; from < drawn.length; from += WARM_BATCH) {
             for (const object of drawn.slice(from, from + WARM_BATCH))
@@ -268,6 +258,14 @@
 
         shown = true
         step.reveal()
+
+        // Two frames, so the one the canvas fades up on has the specimen in
+        // it, not only the backdrop
+        await nextFrame()
+        await nextFrame()
+
+        if (alive)
+          renderer.domElement.style.opacity = '1'
       })
     })
 
@@ -358,5 +356,3 @@
 {#each parts.glints.glints as glint, i (i)}
   <T is={glint.sprite} name={`Glint ${i + 1}`} />
 {/each}
-
-<T is={backdrop.veil} name="Veil" />
