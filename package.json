@@ -9,7 +9,6 @@
     "preview": "vite preview",
     "svelte": "npx sv",
     "lint": "npx eslint .",
-    "icon": "node scripts/icon.mjs",
     "og": "node scripts/og.mjs",
     "dither": "node scripts/dither.mjs"
   },
