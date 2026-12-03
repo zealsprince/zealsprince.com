@@ -14,8 +14,13 @@
   // happens, and left in the flow the arriving page sits under the leaving
   // one, fades in down there where nobody sees it, and jumps to the top the
   // moment the old one is removed.
-  const LEAVE = 180
-  const ARRIVE = 360
+  //
+  // The arriving page is not fully there until LEAVE + LEAVE + ARRIVE, since
+  // the fade in waits out the fade out. Keep that sum short: the navigation
+  // can't start it until the route's data and kit have loaded, so it is time
+  // added on top of the fetch, not spent during it.
+  const LEAVE = 120
+  const ARRIVE = 200
 
   // So the leaving page is taken out of the flow and pinned where it was
   // scrolled to. The arriving one gets the top of the document to itself,
