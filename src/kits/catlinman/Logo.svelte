@@ -268,10 +268,12 @@
     background: $art center / contain no-repeat;
   }
 
-  // The art is pale gold and white, which melts into the light page. A hairline
-  // of the page's own gold keeps its edges.
+  // The art is pale gold and white, which melts into the light page, so on
+  // light it goes to a flat black mark instead. brightness(0) keeps the alpha
+  // and takes everything else to zero, the light layers under it included, so
+  // the glints only play on dark.
   :global(:root.light) .art {
-    filter: drop-shadow(0 0 0.6px rgba(135, 92, 12, 0.9)) drop-shadow(0 10px 30px rgba(135, 92, 12, 0.25));
+    filter: brightness(0);
   }
 
   .layer {
