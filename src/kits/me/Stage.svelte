@@ -2,6 +2,7 @@
   import type { StageProps } from '$/lib/kits'
   import { theme } from '$/lib/client/theme.svelte'
   import { SCENE_TEXTURES } from '$/scenes/zealsprince/dials'
+  import { buildOffThread } from '$/scenes/zealsprince/prebuild'
   import { onMount } from 'svelte'
   import { accent, EARLY_ACCENT, pickAccent } from './accent.svelte'
   import { drag, DRAG, frame, nudge, turn, view } from './crystal.svelte'
@@ -35,6 +36,11 @@
   onMount(() => {
     pickAccent()
     frame.element = layer!
+
+    // The scene builds its geometry in a worker and would only ask for it
+    // once three.js is in and its canvas is up. Asked for here it builds
+    // through all of that. A failure is the scene's to handle.
+    buildOffThread().catch(() => {})
 
     // Half a viewport of slack either side, so the crystal is already drawing
     // when it comes back into view

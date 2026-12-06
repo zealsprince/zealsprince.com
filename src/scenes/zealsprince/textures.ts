@@ -4,7 +4,8 @@ import { PMREMGenerator, RepeatWrapping, SRGBColorSpace, TextureLoader } from 't
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { CENTRE_SHEET, LEAF_SHEET, MOSS_TEXTURE, PETAL_SHEET, ROCK_TEXTURE } from './dials'
 
-// Every texture loads straight away, and the reveal waits on all of them, so
+// Every texture loads straight away and goes up to the GPU as it arrives, so
+// the reveal, which waits on all of them, has nothing left to upload and
 // nothing pops in after the canvas fades up. A texture that fails comes back
 // undefined and its surface keeps its plain tint.
 export function loadTextures(renderer: WebGLRenderer): Promise<Textures> {
@@ -18,6 +19,8 @@ export function loadTextures(renderer: WebGLRenderer): Promise<Textures> {
       texture.wrapS = RepeatWrapping
       texture.wrapT = RepeatWrapping
     }
+
+    renderer.initTexture(texture)
 
     return texture
   }).catch(() => undefined)
@@ -42,7 +45,8 @@ const ENVIRONMENT_SIZE = 64
 
 // Transmission needs something to refract and facets need something to
 // reflect: a room built in code, no HDR to download. Rendering it into a
-// cube map is slow, so it is built after the first frame is up.
+// cube map takes a while, so it is done while the geometry builds off the
+// thread, when this one has nothing else to do.
 export function buildEnvironment(renderer: WebGLRenderer, scene: Scene): Texture {
   const pmrem = new PMREMGenerator(renderer)
   const room = new RoomEnvironment()

@@ -1,4 +1,4 @@
-import type { Texture, WebGLProgramParametersWithUniforms, WebGLRenderer } from 'three'
+import type { Texture, WebGLProgramParametersWithUniforms } from 'three'
 import type { GardenLayer } from './geometry/garden'
 import type { Island } from './geometry/island'
 import { Color, DoubleSide, MeshPhysicalMaterial, MeshStandardMaterial, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three'
@@ -409,7 +409,7 @@ export interface Textures {
 
 // Put what loaded on the materials. Runs before the precompile, since a map
 // changes the shader and would otherwise recompile on first sight.
-export function dressMaterials(materials: Materials, textures: Textures, renderer: WebGLRenderer) {
+export function dressMaterials(materials: Materials, textures: Textures) {
   const lay = (material: MeshStandardMaterial, texture: Texture | undefined) => {
     if (!texture)
       return
@@ -430,10 +430,5 @@ export function dressMaterials(materials: Materials, textures: Textures, rendere
     materials.rockUniforms.uMoss.value = textures.moss
     materials.rockUniforms.uTextured.value = 1
     materials.rock.color.set(0xFFFFFF)
-  }
-
-  for (const texture of Object.values(textures)) {
-    if (texture)
-      renderer.initTexture(texture)
   }
 }

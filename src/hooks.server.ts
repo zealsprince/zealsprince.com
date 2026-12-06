@@ -29,8 +29,12 @@ interface Chunk {
 
 type Manifest = Record<string, Chunk>
 
-const MANIFEST = path.resolve('.svelte-kit/output/client/.vite/manifest.json')
+const CLIENT = path.resolve('.svelte-kit/output/client')
+const MANIFEST = path.join(CLIENT, '.vite/manifest.json')
 const KIT = /^src\/kits\/[^/]+\/index\.ts$/
+
+// A worker's script as a chunk names it: new URL('../workers/x.js', import.meta.url)
+const WORKER = /workers\/[\w.-]+\.js/g
 
 let manifest: Manifest | null | undefined
 
@@ -54,6 +58,22 @@ function closure(chunks: Manifest, key: string, seen = new Set<string>()): Set<s
   return seen
 }
 
+const workersOf = new Map<string, string[]>()
+
+/** The worker scripts a chunk starts. Vite leaves workers out of the manifest, so they are read off the chunk itself. */
+function workers(chunks: Manifest, key: string): string[] {
+  let found = workersOf.get(key)
+
+  if (!found) {
+    const text = fs.readFileSync(path.join(CLIENT, chunks[key].file), 'utf-8')
+
+    found = [...new Set(text.match(WORKER) ?? [])].map(file => `_app/immutable/${file}`)
+    workersOf.set(key, found)
+  }
+
+  return found
+}
+
 function stylesheets(chunks: Manifest, keys: Iterable<string>): Set<string> {
   const files = new Set<string>()
 
@@ -74,9 +94,11 @@ function preloadScene(html: string, chunks: Manifest): string {
 
   const key = `src/scenes/${file.replace(/^\.\//, '')}`
 
-  // SvelteKit's own preloads stay, and are not listed twice
-  const links = [...closure(chunks, key)]
-    .map(chunk => chunks[chunk].file)
+  // SvelteKit's own preloads stay, and are not listed twice. The scene's
+  // worker goes with them: the page asks for it in its first moments, and
+  // preloaded it is in the cache by then instead of a round trip away.
+  const scripts = [...closure(chunks, key)]
+  const links = [...scripts.map(chunk => chunks[chunk].file), ...scripts.flatMap(chunk => workers(chunks, chunk))]
     .filter(script => script.endsWith('.js') && !html.includes(script))
     .map(script => `<link rel="modulepreload" href="${base}/${script}">`)
 

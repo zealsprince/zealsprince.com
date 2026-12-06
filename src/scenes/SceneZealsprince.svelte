@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { SceneProps } from '$/types/Scene'
-  import type { Mesh, Object3D, Points, Texture } from 'three'
+  import type { Mesh, Object3D, Points } from 'three'
   import type { Refs } from './zealsprince/frame'
   import type { Textures } from './zealsprince/materials'
   import type { Post } from './zealsprince/post/composer'
@@ -20,16 +20,17 @@
   import { createMaterials, dressMaterials } from './zealsprince/materials'
   import { createComposer } from './zealsprince/post/composer'
   import { createMeshes } from './zealsprince/specimen'
-  import { buildEnvironment, disposeTextures, loadTextures } from './zealsprince/textures'
   import { applyMaterials, applyTheme, createLook, tunePost } from './zealsprince/theme'
 
   interface Props {
     props: SceneProps
     /** The procedural geometry, built by the loader before this mounts */
     parts: Parts
+    /** The textures, loading since the loader mounted */
+    textures: Promise<Textures>
   }
 
-  const { props, parts: built }: Props = $props()
+  const { props, parts: built, textures }: Props = $props()
 
   // In the editor the plain scene draws through Threlte's own render, so
   // Studio's camera and modes work on it. The finished render chain runs in
@@ -45,7 +46,6 @@
   const backdrop = createBackdrop()
   const look = createLook(theme.current)
   const reduced = prefersReducedMotion()
-  const textureLoad = loadTextures(renderer)
 
   // The canvas draws unseen while the specimen warms up, over the still the
   // page shipped with, and fades up once it is whole. Hidden here, before
@@ -64,7 +64,6 @@
   // Raw state, so the theme effect reruns once the composer exists and picks
   // up the post controls from then on
   let post: Post | undefined = $state.raw()
-  let environment: Texture | undefined
   let shown = $state(editor)
   let pageHidden = $state(typeof document !== 'undefined' && document.hidden)
 
@@ -169,21 +168,29 @@
       dpr.set(1 / pixel)
   })
 
-  // Objects let in per frame while the specimen warms up unseen
-  const WARM_BATCH = 5
+  // Objects let in per frame while the specimen warms up unseen. All 58 in
+  // one frame measured 22ms on an M1 Pro, so three frames keep each one
+  // short on a slower machine too.
+  const WARM_BATCH = 20
 
-  async function prepare(textures: Promise<Textures>) {
-    // Three heavy steps, with the thread handed back between them
-    environment = buildEnvironment(renderer, scene)
-
-    await nextTask()
-
-    dressMaterials(materials, await textures, renderer)
+  async function prepare() {
+    dressMaterials(materials, await textures)
 
     await nextTask()
 
-    if (refs.camera)
-      await precompile(renderer, scene, refs.camera, nextTask)
+    if (!refs.camera)
+      return
+
+    // The finished chain draws the scene into the composer's target, and a
+    // program is built for the target it draws into, so the composer is made
+    // first and the programs are compiled against it. The editor draws
+    // straight to the canvas.
+    if (finished && !post) {
+      post = createComposer(renderer, scene, refs.camera)
+      tunePost(post, look, palette)
+    }
+
+    await precompile(renderer, scene, refs.camera, nextTask, finished ? post!.composer.renderTarget1 : null)
   }
 
   onMount(() => {
@@ -198,7 +205,7 @@
     // The editor shows the specimen at once
     if (editor) {
       step.rest()
-      prepare(textureLoad).catch(() => {}).finally(invalidate)
+      prepare().catch(() => {}).finally(invalidate)
 
       return () => {
         alive = false
@@ -206,88 +213,83 @@
       }
     }
 
-    // Two frames, so the backdrop has been shown before the heavy work
-    // starts
-    let wait = requestAnimationFrame(() => {
-      wait = requestAnimationFrame(async () => {
-        if (!alive || !refs.camera)
-          return
+    // The canvas is unseen until it fades up, so nothing has to be drawn
+    // before the heavy work starts. A task later is enough for the scene's
+    // own effects to have settled.
+    nextTask().then(async () => {
+      if (!alive || !refs.camera)
+        return
 
-        try {
-          await prepare(textureLoad)
-        }
-        catch {
-          // A failed precompile just means the first visible frame compiles
-        }
+      try {
+        await prepare()
+      }
+      catch {
+        // A failed precompile just means the first visible frame compiles
+      }
 
-        if (!alive)
-          return
+      if (!alive)
+        return
 
-        // The first frame that draws the specimen uploads every buffer it
-        // has, which is one long block. While the canvas is still unseen it
-        // is let in a few objects a frame instead.
-        if (refs.rig) {
-          const drawn: Object3D[] = []
+      // The first frame that draws the specimen uploads every buffer it
+      // has, which is one long block. While the canvas is still unseen it
+      // is let in a few objects a frame instead.
+      if (refs.rig) {
+        const drawn: Object3D[] = []
 
-          refs.rig.traverse((object) => {
-            if ((object as Mesh).isMesh || (object as Points).isPoints)
-              drawn.push(object)
-          })
+        refs.rig.traverse((object) => {
+          if ((object as Mesh).isMesh || (object as Points).isPoints)
+            drawn.push(object)
+        })
 
-          for (const object of drawn)
-            object.visible = false
-
-          shown = true
-
-          for (let from = 0; from < drawn.length; from += WARM_BATCH) {
-            for (const object of drawn.slice(from, from + WARM_BATCH))
-              object.visible = true
-
-            invalidate()
-
-            await nextFrame()
-          }
-
-          if (!alive)
-            return
-        }
+        for (const object of drawn)
+          object.visible = false
 
         shown = true
-        step.reveal()
 
-        // Two frames, so the one the canvas fades up on has the specimen in
-        // it, not only the backdrop
-        await nextFrame()
-        await nextFrame()
+        for (let from = 0; from < drawn.length; from += WARM_BATCH) {
+          for (const object of drawn.slice(from, from + WARM_BATCH))
+            object.visible = true
+
+          invalidate()
+
+          await nextFrame()
+        }
 
         if (!alive)
           return
+      }
 
-        // The transition goes on with the change it is for, and no sooner
-        const canvas = renderer.domElement
+      shown = true
+      step.reveal()
 
-        canvas.style.transition = reduced ? 'none' : `opacity ${stage.fadeIn}s ease`
-        canvas.style.opacity = '1'
-      })
+      // Two frames, so the one the canvas fades up on has the specimen in
+      // it, not only the backdrop
+      await nextFrame()
+      await nextFrame()
+
+      if (!alive)
+        return
+
+      // The transition goes on with the change it is for, and no sooner
+      const canvas = renderer.domElement
+
+      canvas.style.transition = reduced ? 'none' : `opacity ${stage.fadeIn}s ease`
+      canvas.style.opacity = '1'
     })
 
     return () => {
       alive = false
-      cancelAnimationFrame(wait)
       document.removeEventListener('visibilitychange', onVisibility)
     }
   })
 
   onDestroy(() => {
-    scene.environment = null
     scene.background = null
-    environment?.dispose()
 
     post?.dispose()
     meshes.dispose()
     materials.dispose()
     backdrop.dispose()
-    textureLoad.then(disposeTextures)
   })
 </script>
 
