@@ -42,7 +42,7 @@ class Stage extends StaticState {
   inertiaDecay = $state(1.6)
 
   /** Seconds the specimen takes to fade in once its shaders are ready @min 0 @max 5 @step 0.1 */
-  fadeIn = $state(1.2)
+  fadeIn = $state(0.5)
 
   /** The most frames a second the scene draws on a fast display @min 10 @max 240 @step 1 */
   maxFps = $state(60)
