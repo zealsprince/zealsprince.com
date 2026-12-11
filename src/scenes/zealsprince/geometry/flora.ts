@@ -37,7 +37,7 @@ export function buildFlora(island: Island) {
     { at: [1.2, 1.0, 0.25], facing: [0.7, 0.75, 0.3], size: 0.4, species: 'daisy', open: 1 },
     { at: [0.35, 2.15, 0.15], facing: [0.15, 1, 0.25], size: 0.42, species: 'rose', open: 1 },
     { at: [1.4, -0.55, 0.55], facing: [0.9, 0.25, 0.45], size: 0.34, species: 'tulip', open: 1.2 },
-    { at: [-1.15, -1.05, 0.7], facing: [-0.6, 0.35, 0.75], size: 0.32, species: 'daisy', open: 1 },
+    { at: [-1.2, -1.05, 0.9], facing: [-0.6, 0.35, 0.75], size: 0.32, species: 'daisy', open: 1 },
     { at: [0.25, -1.15, 1.15], facing: [0.15, 0.35, 1], size: 0.3, species: 'cosmos', open: 1 },
     { at: [-0.75, 1.55, -0.55], facing: [-0.5, 0.8, -0.4], size: 0.22, species: 'bud', open: 1 },
     { at: [0.95, 0.15, -0.9], facing: [0.6, 0.4, -0.7], size: 0.22, species: 'bud', open: 1 },
