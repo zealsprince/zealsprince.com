@@ -62,6 +62,9 @@ export function mountSatellites(globe: GlobeInstance, canvas: HTMLCanvasElement,
   const disc: Disc = { cx: 0, cy: 0, radius: 0 }
 
   let held = -1
+  // The ground a held satellite fired at. The tether stays on it while the
+  // globe turns, instead of sliding off to whatever is under the satellite.
+  let anchor: { lat: number, lng: number } | null = null
   let target: number | null = null
   let firePending = false
   let width = 0
@@ -201,10 +204,22 @@ export function mountSatellites(globe: GlobeInstance, canvas: HTMLCanvasElement,
       if (state.side !== 'front')
         continue
 
-      ground.copy(world).setLength(globeRadius)
+      const active = s === held
+
+      if (active && anchor) {
+        const { x, y, z } = globe.getCoords(anchor.lat, anchor.lng, 0)
+
+        ground.set(x, y, z)
+
+        // Turned past the horizon, so there is nothing left to point at
+        if (ground.dot(camera.position) < globeRadius * globeRadius)
+          continue
+      }
+      else {
+        ground.copy(world).setLength(globeRadius)
+      }
 
       const foot = toScreen(ground)
-      const active = s === held
 
       context.globalAlpha = active ? 0.9 : 0.2
       context.lineWidth = active ? 1.4 : 1
@@ -240,6 +255,7 @@ export function mountSatellites(globe: GlobeInstance, canvas: HTMLCanvasElement,
 
     const { lat, lng } = globe.toGeoCoords(ground)
 
+    anchor = { lat, lng }
     fire(lat, lng)
   }
 
@@ -330,6 +346,7 @@ export function mountSatellites(globe: GlobeInstance, canvas: HTMLCanvasElement,
       return
 
     held = index
+    anchor = null
     target = null
     firePending = false
 
@@ -350,6 +367,7 @@ export function mountSatellites(globe: GlobeInstance, canvas: HTMLCanvasElement,
 
   function release() {
     held = -1
+    anchor = null
     target = null
     firePending = false
 
