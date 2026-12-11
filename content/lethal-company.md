@@ -51,5 +51,3 @@ The point was never damage for its own sake. Each malfunction takes something th
 
 That guarantee is the whole design. It turns a malfunction into an objective instead of a punishment, and it gives the crew a reason to go somewhere they otherwise would not have gone.
 ::
-
-I also maintain the Vanilla Enhanced and Extended modpacks for people who would rather not assemble a mod list themselves.
