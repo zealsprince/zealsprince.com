@@ -11,6 +11,7 @@ main[data-kit='hivecom'] {
   // Solid, so a tile covers the comb it sits on
   --hc-panel: color-mix(in srgb, #ffffff 2.5%, var(--color-background));
   --hc-on-accent: #111111;
+  --hc-band: color-mix(in srgb, #000000 45%, var(--color-background));
   --hc-comb: url("#{$comb-dark}");
   --cta-ink: var(--hc-on-accent);
 
@@ -32,6 +33,7 @@ main[data-kit='hivecom'] {
   --hc-line: #cfcfcf;
   --hc-panel: color-mix(in srgb, #ffffff 55%, var(--color-background));
   --hc-on-accent: #ffffff;
+  --hc-band: color-mix(in srgb, #ffffff 85%, var(--color-background));
   --hc-comb: url("#{$comb-light}");
 }
 
@@ -50,6 +52,26 @@ main[data-kit='hivecom'] .content-blocks > :is(.hc-cells, .hc-orbit) {
     background: var(--hc-comb) center top / 56px 97px;
     mask-image: radial-gradient(ellipse closest-side, #000 55%, transparent);
     pointer-events: none;
+  }
+}
+
+main[data-kit='hivecom'] {
+  // An opaque band the full width of the screen behind a block, so the
+  // data-heavy ones break up the long runs of prose. It sits further from
+  // the ink than the page, so the panels inside still stand off it.
+  .hc-band {
+    position: relative;
+    margin-block: calc(var(--space-xl) + var(--space-lg));
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: calc(-1 * var(--space-lg)) calc(50% - 50vw);
+      z-index: -1;
+      pointer-events: none;
+      background: var(--hc-band);
+      border-block: 1px solid var(--hc-line);
+    }
   }
 }
 

@@ -131,7 +131,7 @@
   }
 </script>
 
-<section class="race" data-width="wide" bind:this={root} use:reveal aria-labelledby="race-title">
+<section class="race rx-band" data-width="wide" bind:this={root} use:reveal aria-labelledby="race-title">
   <header class="bar">
     <p class="title" id="race-title">Launch, 50k tracks</p>
 

@@ -48,7 +48,7 @@
   }
 </script>
 
-<figure class="hc-ledger" data-width="wide" use:reveal>
+<figure class="hc-ledger hc-band" data-width="wide" use:reveal>
   <div class="streams">
     <div class="stream">
       <span class="tag">in</span>

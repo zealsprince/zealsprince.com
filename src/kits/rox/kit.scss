@@ -18,6 +18,7 @@ main[data-kit='rox'] {
   --rx-dim: #9a9a9a;
   --rx-muted: #808080;
   --rx-on-accent: #121212;
+  --rx-band: #0b0b0b;
   --cta-ink: var(--rx-on-accent);
 
   --heading-weight: 600;
@@ -58,6 +59,24 @@ main[data-kit='rox'] {
         radial-gradient(ellipse 46% 64% at 50% 50%, color-mix(in srgb, var(--rx-accent) 9%, transparent), transparent 72%),
         var(--rx-dots);
       mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 80%, transparent);
+    }
+  }
+
+  // An opaque band the full width of the screen behind a block, so the
+  // data-heavy ones break up the long runs of prose. It sits further from
+  // the ink than the page, so the panels inside still stand off it.
+  .rx-band {
+    position: relative;
+    margin-block: calc(var(--space-xl) + var(--space-lg));
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: calc(-1 * var(--space-lg)) calc(50% - 50vw);
+      z-index: -1;
+      pointer-events: none;
+      background: var(--rx-band);
+      border-block: 1px solid var(--rx-border);
     }
   }
 
@@ -106,6 +125,7 @@ main[data-kit='rox'] {
   --rx-accent: #b07d00;
   --rx-highlight: #1f1f1f;
   --rx-root: #ededed;
+  --rx-band: #f8f8f8;
   --rx-panel: #e7e7e7;
   --rx-header: #e3e3e3;
   --rx-control: #d5d5d5;

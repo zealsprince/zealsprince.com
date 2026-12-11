@@ -53,7 +53,7 @@
   }
 </script>
 
-<section class="arch" data-width="wide" use:reveal>
+<section class="arch rx-band" data-width="wide" use:reveal>
   <div class="flows" role="tablist" aria-label="Flows through rox" tabindex="-1" onkeydown={stepFlows}>
     {#each flows as item, index (item.name)}
       <button

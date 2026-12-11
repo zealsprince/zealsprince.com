@@ -25,7 +25,7 @@
   const current = $derived(SERVICES.find(row => 'name' in row && row.name === active) as Service)
 </script>
 
-<figure class="hc-fleet" data-width="wide" use:reveal>
+<figure class="hc-fleet hc-band" data-width="wide" use:reveal>
   <div class="file">
     <div class="tab">
       <span class="dot" aria-hidden="true"></span>
